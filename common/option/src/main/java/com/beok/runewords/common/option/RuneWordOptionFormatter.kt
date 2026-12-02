@@ -41,6 +41,7 @@ class RuneWordOptionFormatter(
             R.string.option_value_per_level_range,
             arrayOf(arg.minFactor.toPlainString(), arg.maxFactor.toPlainString())
         )
+        is OptionArg.Rolled -> formatArg(arg.value)
         is OptionArg.SkillName -> getString(arg.skill.nameResID, emptyArray())
         is OptionArg.ClassName -> getString(arg.characterClass.nameResID, emptyArray())
     }

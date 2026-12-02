@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,6 +29,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +59,7 @@ import com.beok.runewords.detail.R
 import com.beok.runewords.detail.presentation.model.DetailState
 import com.beok.runewords.detail.presentation.model.RuneWordsItem
 import com.beok.runewords.detail.presentation.option.rememberRuneWordsOptionText
+import com.beok.runewords.detail.presentation.simulation.RuneWordsSimulationSheet
 import com.beok.runewords.tracking.LocalTracker
 import com.beok.runewords.tracking.TrackingConstants
 import com.google.android.gms.ads.AdRequest
@@ -72,17 +78,25 @@ internal fun DetailRoute(
     }
 
     val state by viewModel.detailState.collectAsStateWithLifecycle()
+    var isSimulationOpen by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             val runeWords = (state as? DetailState.Content)?.value ?: return@Scaffold
             if (runeWords.isEmpty()) return@Scaffold
-            DetailTopBar(runeWordsNameResourceID = runeWords.nameResourceID)
+            DetailTopBar(
+                runeWordsNameResourceID = runeWords.nameResourceID,
+                onSimulationClick = { isSimulationOpen = true }
+            )
         }
     ) { contentPadding ->
         Box(modifier = Modifier.padding(contentPadding)) {
             DetailBody(state = state, onRuneClick = onRuneClick)
         }
+    }
+    val runeWords = (state as? DetailState.Content)?.value
+    if (isSimulationOpen && runeWords != null) {
+        RuneWordsSimulationSheet(info = runeWords, onDismiss = { isSimulationOpen = false })
     }
 }
 
@@ -172,7 +186,7 @@ private fun BannerAd(modifier: Modifier = Modifier) {
 @Composable
 private fun RuneWordsOption(info: RuneWordsItem) {
     Headline(title = stringResource(id = R.string.title_options))
-    val option = rememberRuneWordsOptionText(info) ?: return
+    val option = rememberRuneWordsOptionText(info.optionSections) ?: return
     Text(
         text = option,
         modifier = Modifier
@@ -249,7 +263,7 @@ private fun RuneWordsType(info: RuneWordsItem) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DetailTopBar(@StringRes runeWordsNameResourceID: Int) {
+private fun DetailTopBar(@StringRes runeWordsNameResourceID: Int, onSimulationClick: () -> Unit) {
     TopAppBar(
         title = {
             Text(
@@ -262,6 +276,14 @@ private fun DetailTopBar(@StringRes runeWordsNameResourceID: Int) {
                 fontSize = 20.sp,
                 color = MaterialTheme.colorScheme.primary
             )
+        },
+        actions = {
+            IconButton(onClick = onSimulationClick) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_casino),
+                    contentDescription = stringResource(id = R.string.title_simulation)
+                )
+            }
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.background
