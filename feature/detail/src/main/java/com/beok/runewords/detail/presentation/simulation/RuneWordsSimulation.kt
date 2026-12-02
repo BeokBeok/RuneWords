@@ -16,18 +16,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draganddrop.DragAndDropEvent
@@ -39,12 +45,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.beok.runewords.common.model.Rune
+import com.beok.runewords.common.option.RuneWordOptionSection
 import com.beok.runewords.common.option.roll
 import com.beok.runewords.common.resource.iconResourceID
 import com.beok.runewords.common.resource.nameResourceID
@@ -96,6 +105,10 @@ private fun RuneWordsSimulation(info: RuneWordsItem) {
     }
     val isComplete = runes.isNotEmpty() && socketed.size == runes.size
     val isRuneWord = isComplete && socketed.map(runes::get) == runes
+    // 아이템 종류마다 옵션이 다른 룬워드(영혼 등)는 구역 하나를 골라 제작한다.
+    val sections = info.optionSections
+    var sectionIndex by rememberSaveable(info.name) { mutableIntStateOf(0) }
+    val craftSections = if (sections.size > 1) listOf(sections[sectionIndex]) else sections
 
     Column(
         modifier = Modifier
@@ -108,9 +121,12 @@ private fun RuneWordsSimulation(info: RuneWordsItem) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 13.sp
         )
+        if (sections.size > 1) {
+            SectionSelector(sections = sections, selectedIndex = sectionIndex, onSelect = { sectionIndex = it })
+        }
         RunePalette(runes = runes, socketed = socketed, onInsert = insert)
         ItemSockets(runes = runes, socketed = socketed, dropTarget = dropTarget)
-        SimulationResult(info = info, isComplete = isComplete, isRuneWord = isRuneWord)
+        SimulationResult(info = info, sections = craftSections, isComplete = isComplete, isRuneWord = isRuneWord)
         if (socketed.isNotEmpty()) {
             OutlinedButton(onClick = socketed::clear, modifier = Modifier.padding(top = 16.dp)) {
                 Text(text = stringResource(id = R.string.simulation_reset))
@@ -193,7 +209,12 @@ private fun ItemSockets(runes: List<Rune>, socketed: List<Int>, dropTarget: Drag
 }
 
 @Composable
-private fun SimulationResult(info: RuneWordsItem, isComplete: Boolean, isRuneWord: Boolean) {
+private fun SimulationResult(
+    info: RuneWordsItem,
+    sections: List<RuneWordOptionSection>,
+    isComplete: Boolean,
+    isRuneWord: Boolean
+) {
     if (isRuneWord) {
         Text(
             text = stringResource(id = info.nameResourceID),
@@ -201,8 +222,8 @@ private fun SimulationResult(info: RuneWordsItem, isComplete: Boolean, isRuneWor
             fontSize = 18.sp,
             color = MaterialTheme.colorScheme.primary
         )
-        // 룬워드가 새로 만들어질 때마다 수치를 다시 정한다.
-        val rolledSections = remember { info.optionSections.roll() }
+        // 룬워드가 새로 만들어지거나 아이템 종류가 바뀔 때마다 수치를 다시 정한다.
+        val rolledSections = remember(sections) { sections.roll() }
         rememberRuneWordsOptionText(rolledSections)?.let {
             Text(
                 text = it,
@@ -218,5 +239,25 @@ private fun SimulationResult(info: RuneWordsItem, isComplete: Boolean, isRuneWor
             modifier = Modifier.padding(top = 16.dp),
             color = MaterialTheme.colorScheme.error
         )
+    }
+}
+
+@Composable
+private fun SectionSelector(sections: List<RuneWordOptionSection>, selectedIndex: Int, onSelect: (Int) -> Unit) {
+    Row(
+        modifier = Modifier
+            .padding(top = 12.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        sections.forEachIndexed { index, section ->
+            val title = section.title ?: return@forEachIndexed
+            FilterChip(
+                selected = index == selectedIndex,
+                onClick = { onSelect(index) },
+                label = { Text(text = stringResource(id = title.titleResID)) },
+                modifier = Modifier.semantics { role = Role.RadioButton }
+            )
+        }
     }
 }
