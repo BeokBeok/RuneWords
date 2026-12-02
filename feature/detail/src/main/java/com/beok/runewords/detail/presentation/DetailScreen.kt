@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -64,6 +65,7 @@ import com.google.android.gms.ads.AdView
 internal fun DetailRoute(
     showReviewWriteForm: () -> Unit,
     onRuneClick: (String) -> Unit,
+    onSimulatorClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DetailViewModel = hiltViewModel()
 ) {
@@ -81,19 +83,24 @@ internal fun DetailRoute(
         }
     ) { contentPadding ->
         Box(modifier = Modifier.padding(contentPadding)) {
-            DetailBody(state = state, onRuneClick = onRuneClick)
+            DetailBody(state = state, onRuneClick = onRuneClick, onSimulatorClick = onSimulatorClick)
         }
     }
 }
 
 @Composable
-private fun DetailBody(state: DetailState, onRuneClick: (String) -> Unit) {
+private fun DetailBody(
+    state: DetailState,
+    onRuneClick: (String) -> Unit,
+    onSimulatorClick: (String) -> Unit
+) {
     when (state) {
         is DetailState.Content -> {
             if (state.value.isEmpty()) return
             DetailContent(
                 info = state.value,
-                onRuneClick = onRuneClick
+                onRuneClick = onRuneClick,
+                onSimulatorClick = onSimulatorClick
             )
         }
         DetailState.Loading -> {
@@ -105,7 +112,11 @@ private fun DetailBody(state: DetailState, onRuneClick: (String) -> Unit) {
 }
 
 @Composable
-private fun DetailContent(info: RuneWordsItem, onRuneClick: (String) -> Unit) {
+private fun DetailContent(
+    info: RuneWordsItem,
+    onRuneClick: (String) -> Unit,
+    onSimulatorClick: (String) -> Unit
+) {
     ConstraintLayout(modifier = Modifier.fillMaxSize()) {
         val (content, admob) = createRefs()
         Column(
@@ -123,6 +134,7 @@ private fun DetailContent(info: RuneWordsItem, onRuneClick: (String) -> Unit) {
             RuneWordsType(info = info)
             RuneWordsCombination(info = info, onRuneClick = onRuneClick)
             RuneWordsOption(info = info)
+            SimulatorButton(info = info, onSimulatorClick = onSimulatorClick)
         }
         BannerAd(
             modifier = Modifier.constrainAs(admob) {
@@ -182,6 +194,26 @@ private fun RuneWordsOption(info: RuneWordsItem) {
         textAlign = TextAlign.Center,
         color = MaterialTheme.colorScheme.primary
     )
+}
+
+@Composable
+private fun SimulatorButton(info: RuneWordsItem, onSimulatorClick: (String) -> Unit) {
+    if (info.runeCombination.isEmpty()) return
+    val tracking = LocalTracker.current
+    Button(
+        onClick = {
+            onSimulatorClick(info.name)
+            tracking.logEvent(
+                name = TrackingConstants.Simulator.OPEN,
+                bundle = bundleOf(TrackingConstants.Params.RUNE_WORDS_NAME to info.name)
+            )
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Text(text = stringResource(id = R.string.simulator_open))
+    }
 }
 
 @Composable

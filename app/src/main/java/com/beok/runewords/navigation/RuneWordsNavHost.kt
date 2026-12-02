@@ -11,6 +11,8 @@ import com.beok.runewords.combination.presentation.navigation.combinationScreen
 import com.beok.runewords.combination.presentation.navigation.navigateToCombination
 import com.beok.runewords.detail.presentation.navigation.detailScreen
 import com.beok.runewords.detail.presentation.navigation.navigateToDetail
+import com.beok.runewords.detail.presentation.navigation.navigateToSimulator
+import com.beok.runewords.detail.presentation.navigation.simulatorScreen
 import com.beok.runewords.home.presentation.navigation.Home
 import com.beok.runewords.home.presentation.navigation.homeScreen
 import com.beok.runewords.info.presentation.navigation.navigateToRuneInfo
@@ -69,7 +71,9 @@ fun RuneWordsNavHost(
                         inclusive = true
                     }
                 }
-            }
+            },
+            onSimulatorClick = navController::navigateToSimulator
         )
+        simulatorScreen()
     }
 }

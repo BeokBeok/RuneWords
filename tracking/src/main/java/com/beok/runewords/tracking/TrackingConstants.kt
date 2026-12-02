@@ -16,6 +16,10 @@ object TrackingConstants {
         const val OPTION = "rune_option_filter_option"
     }
 
+    object Simulator {
+        const val OPEN = "rune_words_simulator_open"
+    }
+
     object Params {
         const val RUNE_NAME = "runeName"
         const val RUNE_WORDS_NAME = "runeWordsName"

@@ -33,6 +33,22 @@ sealed interface OptionArg {
         override val isVariable: Boolean get() = true
     }
 
+    /**
+     * [Range]에서 굴린 수치. 제작 시뮬레이터가 만든다. 예: 피해 +352% 증가
+     * [min], [max]는 굴리기 전 범위다. 옵션 품질을 계산할 때 쓴다.
+     */
+    data class RolledRange(val value: Number, val min: Number, val max: Number) : OptionArg {
+        override val isVariable: Boolean get() = true
+    }
+
+    /**
+     * [PerLevelRange]에서 굴린 계수. 제작 시뮬레이터가 만든다. 예: 생명력 +(캐릭터 레벨 x 1.25)
+     * [minFactor], [maxFactor]는 굴리기 전 범위다.
+     */
+    data class RolledPerLevel(val factor: Number, val minFactor: Number, val maxFactor: Number) : OptionArg {
+        override val isVariable: Boolean get() = true
+    }
+
     /** 기술 이름. 예: 15 레벨 냉기 갑옷 시전 */
     data class SkillName(val skill: Skill) : OptionArg
 

@@ -3,4 +3,13 @@
     <string name="title_type">Type</string>
     <string name="title_rune_words">RuneWords[Req Level %d]</string>
     <string name="title_options">Option</string>
+    <string name="simulator_open">Crafting Simulator</string>
+    <string name="title_simulator">%s Crafting</string>
+    <string name="title_simulator_runes">Runes</string>
+    <string name="simulator_guide">Drag runes onto the item in order. You can also tap a rune.</string>
+    <string name="simulator_recipe">Order: %s</string>
+    <string name="simulator_quality">Roll quality %d%%</string>
+    <string name="simulator_failed">The rune order is wrong. No runeword was made.</string>
+    <string name="simulator_reroll">Reroll</string>
+    <string name="simulator_clear_sockets">Remove runes</string>
 </resources>

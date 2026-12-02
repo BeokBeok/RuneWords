@@ -3,4 +3,13 @@
     <string name="title_type">타입</string>
     <string name="title_rune_words">룬워드[레벨제한 %d]</string>
     <string name="title_options">옵션</string>
+    <string name="simulator_open">제작 시뮬레이터</string>
+    <string name="title_simulator">%s 제작</string>
+    <string name="title_simulator_runes">룬</string>
+    <string name="simulator_guide">룬을 순서대로 아이템에 끌어 놓습니다. 룬을 눌러도 넣을 수 있습니다.</string>
+    <string name="simulator_recipe">순서: %s</string>
+    <string name="simulator_quality">옵션 품질 %d%%</string>
+    <string name="simulator_failed">룬 순서가 맞지 않습니다. 룬워드가 만들어지지 않았습니다.</string>
+    <string name="simulator_reroll">다시 굴리기</string>
+    <string name="simulator_clear_sockets">룬 빼기</string>
 </resources>
