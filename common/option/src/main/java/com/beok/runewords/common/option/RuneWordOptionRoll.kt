@@ -11,13 +11,13 @@ fun List<RuneWordOptionSection>.roll(random: Random = Random): List<RuneWordOpti
 }
 
 private fun OptionArg.roll(random: Random): OptionArg = when (this) {
-    is OptionArg.Range -> OptionArg.Rolled(OptionArg.Fixed(random.nextInt(min.toInt(), max.toInt() + 1)))
+    is OptionArg.Range -> OptionArg.Rolled(OptionArg.Fixed(random.nextInt(min.toInt(), max.toInt() + 1)), range = this)
     is OptionArg.PerLevelRange -> {
         val step = random.nextInt(
             (minFactor.toDouble() * PerLevelStep).toInt(),
             (maxFactor.toDouble() * PerLevelStep).toInt() + 1
         )
-        OptionArg.Rolled(OptionArg.PerLevel(step.toDouble() / PerLevelStep))
+        OptionArg.Rolled(OptionArg.PerLevel(step.toDouble() / PerLevelStep), range = this)
     }
     else -> this
 }

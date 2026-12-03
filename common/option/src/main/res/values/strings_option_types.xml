@@ -12,6 +12,7 @@
     <string name="option_value_range">%1$s-%2$s</string>
     <string name="option_value_per_level">(character level x %1$s)</string>
     <string name="option_value_per_level_range">(character level x %1$s-%2$s)</string>
+    <string name="option_rolled_range">%1$s (%2$s)</string>
 
     <!-- 구역 제목 -->
     <string name="option_section_body_armor">Body Armor</string>

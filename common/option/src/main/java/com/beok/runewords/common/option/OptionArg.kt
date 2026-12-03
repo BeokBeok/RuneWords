@@ -33,8 +33,11 @@ sealed interface OptionArg {
         override val isVariable: Boolean get() = true
     }
 
-    /** 제작 시뮬레이션에서 [Range]나 [PerLevelRange]를 굴려 정한 수치. [value]는 [Fixed] 또는 [PerLevel]이다. */
-    data class Rolled(val value: OptionArg) : OptionArg {
+    /**
+     * 제작 시뮬레이션에서 [Range]나 [PerLevelRange]를 굴려 정한 수치.
+     * [value]는 [Fixed] 또는 [PerLevel]이고, [range]는 굴리기 전의 범위 수치다.
+     */
+    data class Rolled(val value: OptionArg, val range: OptionArg) : OptionArg {
         override val isVariable: Boolean get() = true
     }
 

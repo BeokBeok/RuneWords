@@ -24,10 +24,25 @@ class RuneWordOptionFormatter(
         )
     }
 
-    private fun formatOption(option: RuneWordOption) = FormattedOptionLine(
-        text = getString(option.type.templateResID, option.args.map(::formatArg).toTypedArray()),
-        isVariable = option.args.any(OptionArg::isVariable)
-    )
+    private fun formatOption(option: RuneWordOption): FormattedOptionLine {
+        val text = getString(option.type.templateResID, option.args.map(::formatArg).toTypedArray())
+        // 굴린 수치는 원래 범위를 뒤에 붙여 범위 안에서 어느 정도인지 보여 준다.
+        val ranges = option.args.filterIsInstance<OptionArg.Rolled>().map { formatRolledRange(it.range) }
+        return FormattedOptionLine(
+            text = if (ranges.isEmpty()) {
+                text
+            } else {
+                getString(R.string.option_rolled_range, arrayOf(text, ranges.joinToString()))
+            },
+            isVariable = option.args.any(OptionArg::isVariable)
+        )
+    }
+
+    private fun formatRolledRange(range: OptionArg): String = when (range) {
+        is OptionArg.Range -> formatRange(range.min, range.max)
+        is OptionArg.PerLevelRange -> formatRange(range.minFactor, range.maxFactor)
+        else -> formatArg(range)
+    }
 
     private fun formatArg(arg: OptionArg): String = when (arg) {
         is OptionArg.Fixed -> arg.value.toPlainString()

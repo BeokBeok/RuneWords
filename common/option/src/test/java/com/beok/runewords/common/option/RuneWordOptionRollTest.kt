@@ -34,7 +34,7 @@ class RuneWordOptionRollTest {
     }
 
     @Test
-    fun `굴린 수치는_강조하고 범위 없이 표시한다`() {
+    fun `굴린 수치는_강조하고 원래 범위를 뒤에 붙인다`() {
         val sections = listOf(
             RuneWordOptionSection(options = listOf(option(OptionType.ENHANCED_DAMAGE, OptionArg.Range(300, 300))))
         )
@@ -42,6 +42,6 @@ class RuneWordOptionRollTest {
         val formatter = RuneWordOptionFormatter(XmlStringResources.KO::getString)
         val actual = formatter.format(sections.roll()).single().lines.single()
 
-        assertEquals(expected = FormattedOptionLine(text = "피해 +300% 증가", isVariable = true), actual = actual)
+        assertEquals(expected = FormattedOptionLine(text = "피해 +300% 증가 (300~300)", isVariable = true), actual = actual)
     }
 }
