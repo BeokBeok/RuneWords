@@ -1,2 +1,2 @@
-[ver 3.10.0]
-- Added an option filter to the rune combination screen. You can see only the rune words with the stats you want.
+[ver 3.11.0]
+- Added a crafting simulation to the rune word detail screen. You can put runes into sockets and roll the option values.
