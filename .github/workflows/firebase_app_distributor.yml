@@ -33,11 +33,10 @@ jobs:
       - name: Create firebase-app-distribution-services.json
         run: echo '${{ secrets.FIREBASE_APP_DISTRIBUTOR_SERVICES_JSON }}' > ./firebase-app-distributor-services.json
 
-      # 빌드와 업로드 단계가 같은 버전 값을 쓰도록 ORG_GRADLE_PROJECT_ 환경 변수로 넘긴다.
+      # 빌드와 업로드 단계가 같은 버전 이름을 쓰도록 ORG_GRADLE_PROJECT_ 환경 변수로 넘긴다.
+      # versionCode는 플러그인 기본값을 써서 설치된 앱보다 낮아지지 않게 한다.
       - name: Set version
-        run: |
-          echo "ORG_GRADLE_PROJECT_versionName=dev-${GITHUB_SHA::7}" >> $GITHUB_ENV
-          echo "ORG_GRADLE_PROJECT_versionCode=${GITHUB_RUN_NUMBER}" >> $GITHUB_ENV
+        run: echo "ORG_GRADLE_PROJECT_versionName=dev-${GITHUB_SHA::7}" >> $GITHUB_ENV
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug
