@@ -3,4 +3,8 @@
     <string name="title_type">Type</string>
     <string name="title_rune_words">RuneWords[Req Level %d]</string>
     <string name="title_options">Option</string>
+    <string name="title_simulation">Crafting simulation</string>
+    <string name="simulation_guide">Long-press each rune and drag it in order.</string>
+    <string name="simulation_failed">The rune order is wrong. No rune word was made.</string>
+    <string name="simulation_reset">Reset</string>
 </resources>
