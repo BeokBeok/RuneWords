@@ -16,7 +16,7 @@ dependencies {
 
     api(platform(libs.compose.bom))
     api(libs.compose.runtime)
-    implementation(libs.bundles.compose)
+    api(libs.bundles.compose)
     implementation(libs.core.splashscreen)
 
     implementation(libs.material)

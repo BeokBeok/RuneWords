@@ -63,7 +63,7 @@ dependencies {
     implementation(libs.play.update.ktx)
 
     implementation(libs.startup.runtime)
-    implementation(libs.profileinstaller)
+    runtimeOnly(libs.profileinstaller)
 
     baselineProfile(project(":benchmark"))
 
