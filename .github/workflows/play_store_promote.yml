@@ -8,40 +8,22 @@ on:
         required: false
         type: string
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   promote:
     runs-on: ubuntu-latest
 
     steps:
+      # 로컬 composite action을 쓰려면 checkout이 필요하다.
+      - name: Checkout
+        uses: actions/checkout@v7
+
       - name: Get access token
-        env:
-          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
-        run: |
-          set -euo pipefail
-          b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
-
-          client_email=$(jq -r .client_email <<< "$SERVICE_ACCOUNT_JSON")
-          jq -r .private_key <<< "$SERVICE_ACCOUNT_JSON" > private_key.pem
-          trap 'rm -f private_key.pem' EXIT
-
-          now=$(date +%s)
-          header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
-          claims=$(jq -nc --arg iss "$client_email" --argjson iat "$now" '{
-            iss: $iss,
-            scope: "https://www.googleapis.com/auth/androidpublisher",
-            aud: "https://oauth2.googleapis.com/token",
-            iat: $iat,
-            exp: ($iat + 600)
-          }' | b64url)
-          signature=$(printf '%s.%s' "$header" "$claims" | openssl dgst -sha256 -sign private_key.pem | b64url)
-
-          access_token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
-            -d grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer \
-            -d assertion="$header.$claims.$signature" | jq -r .access_token)
-          echo "::add-mask::$access_token"
-          echo "ACCESS_TOKEN=$access_token" >> $GITHUB_ENV
+        uses: ./.github/actions/play-access-token
+        with:
+          service-account-json: ${{ secrets.SERVICE_ACCOUNT_JSON }}
 
       - name: Promote internal to production
         env:

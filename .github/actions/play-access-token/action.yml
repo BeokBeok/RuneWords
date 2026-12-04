@@ -1,0 +1,39 @@
+name: Get Play access token
+description: 서비스 계정으로 Google Play Developer API access token을 받아 ACCESS_TOKEN 환경 변수에 넣는다.
+
+inputs:
+  service-account-json:
+    description: 서비스 계정 JSON
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Get access token
+      shell: bash
+      env:
+        SERVICE_ACCOUNT_JSON: ${{ inputs.service-account-json }}
+      run: |
+        set -euo pipefail
+        b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+
+        client_email=$(jq -r .client_email <<< "$SERVICE_ACCOUNT_JSON")
+        jq -r .private_key <<< "$SERVICE_ACCOUNT_JSON" > private_key.pem
+        trap 'rm -f private_key.pem' EXIT
+
+        now=$(date +%s)
+        header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
+        claims=$(jq -nc --arg iss "$client_email" --argjson iat "$now" '{
+          iss: $iss,
+          scope: "https://www.googleapis.com/auth/androidpublisher",
+          aud: "https://oauth2.googleapis.com/token",
+          iat: $iat,
+          exp: ($iat + 600)
+        }' | b64url)
+        signature=$(printf '%s.%s' "$header" "$claims" | openssl dgst -sha256 -sign private_key.pem | b64url)
+
+        access_token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+          -d grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer \
+          -d assertion="$header.$claims.$signature" | jq -r .access_token)
+        echo "::add-mask::$access_token"
+        echo "ACCESS_TOKEN=$access_token" >> $GITHUB_ENV
