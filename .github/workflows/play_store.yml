@@ -27,8 +27,55 @@ jobs:
       - name: Create google-services.json
         run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > ./app/google-services.json
 
+      - name: Get access token
+        env:
+          SERVICE_ACCOUNT_JSON: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+
+          client_email=$(jq -r .client_email <<< "$SERVICE_ACCOUNT_JSON")
+          jq -r .private_key <<< "$SERVICE_ACCOUNT_JSON" > private_key.pem
+          trap 'rm -f private_key.pem' EXIT
+
+          now=$(date +%s)
+          header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
+          claims=$(jq -nc --arg iss "$client_email" --argjson iat "$now" '{
+            iss: $iss,
+            scope: "https://www.googleapis.com/auth/androidpublisher",
+            aud: "https://oauth2.googleapis.com/token",
+            iat: $iat,
+            exp: ($iat + 600)
+          }' | b64url)
+          signature=$(printf '%s.%s' "$header" "$claims" | openssl dgst -sha256 -sign private_key.pem | b64url)
+
+          access_token=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            -d grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer \
+            -d assertion="$header.$claims.$signature" | jq -r .access_token)
+          echo "::add-mask::$access_token"
+          echo "ACCESS_TOKEN=$access_token" >> $GITHUB_ENV
+
       - name: Set version code
-        run: echo "VERSION_CODE=$((11917 + GITHUB_RUN_NUMBER))" >> $GITHUB_ENV
+        env:
+          PACKAGE_NAME: com.beok.runewords
+        run: |
+          set -euo pipefail
+          api="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PACKAGE_NAME/edits"
+          call() { curl -sS --fail-with-body -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" "$@"; }
+
+          # 읽기 전용 edit이므로 끝나면 항상 지운다.
+          edit_id=$(call -X POST "$api" -d '{}' | jq -r .id)
+          trap 'call -X DELETE "$api/$edit_id" > /dev/null || true' EXIT
+
+          # 모든 트랙에 올린 AAB와 APK 중 가장 큰 version code에 1을 더한다.
+          bundles=$(call "$api/$edit_id/bundles")
+          apks=$(call "$api/$edit_id/apks")
+          max_code=$(jq -s '[.[0].bundles[]?.versionCode, .[1].apks[]?.versionCode] | max' <<< "$bundles $apks")
+          if [ "$max_code" = "null" ]; then
+            echo "Play Console에서 version code를 찾지 못했습니다." >&2
+            exit 1
+          fi
+          echo "VERSION_CODE=$((max_code + 1))" >> $GITHUB_ENV
 
       - name: Build Release AAB
         run: ./gradlew bundleRelease -PversionName=${{ github.ref_name }} -PversionCode=${{ env.VERSION_CODE }}
