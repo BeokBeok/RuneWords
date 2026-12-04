@@ -1,2 +1,2 @@
-[ver 3.11.0]
-- Added a crafting simulation to the rune word detail screen. You can put runes into sockets and roll the option values.
+[ver 3.12.0]
+- Improved the crafting simulation. Tap runes to put them in sockets, and use the refresh icon to start over.
