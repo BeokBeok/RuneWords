@@ -27,19 +27,35 @@ jobs:
       - name: Create google-services.json
         run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > ./app/google-services.json
 
-      - name: Extract existing version code
-        run: |
-          version_code=$(grep "VERSION_CODE" ./build-logic/convention/src/main/java/plugin/AndroidApplicationConventionPlugin.kt | awk '{print $5}')
-          version_code=$((version_code + ${GITHUB_RUN_NUMBER}))
-          echo "VERSION_CODE=$version_code" >> $GITHUB_ENV
+      - name: Get access token
+        uses: ./.github/actions/play-access-token
+        with:
+          service-account-json: ${{ secrets.SERVICE_ACCOUNT_JSON }}
 
-      - name: Change version code
+      - name: Set version code
+        env:
+          PACKAGE_NAME: com.beok.runewords
         run: |
-          echo "${{ env.VERSION_CODE }}"
-          sed -i "" "s/VERSION_CODE = [0-9]*/VERSION_CODE = ${{ env.VERSION_CODE }}/g" ./build-logic/convention/src/main/java/plugin/AndroidApplicationConventionPlugin.kt
+          set -euo pipefail
+          api="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PACKAGE_NAME/edits"
+          call() { curl -sS --fail-with-body -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" "$@"; }
+
+          # 읽기 전용 edit이므로 끝나면 항상 지운다.
+          edit_id=$(call -X POST "$api" -d '{}' | jq -r .id)
+          trap 'call -X DELETE "$api/$edit_id" > /dev/null || true' EXIT
+
+          # 모든 트랙에 올린 AAB와 APK 중 가장 큰 version code에 1을 더한다.
+          bundles=$(call "$api/$edit_id/bundles")
+          apks=$(call "$api/$edit_id/apks")
+          max_code=$(jq -s '[.[0].bundles[]?.versionCode, .[1].apks[]?.versionCode] | max' <<< "$bundles $apks")
+          if [ "$max_code" = "null" ]; then
+            echo "Play Console에서 version code를 찾지 못했습니다." >&2
+            exit 1
+          fi
+          echo "VERSION_CODE=$((max_code + 1))" >> $GITHUB_ENV
 
       - name: Build Release AAB
-        run: ./gradlew bundleRelease
+        run: ./gradlew bundleRelease -PversionName=${{ github.ref_name }} -PversionCode=${{ env.VERSION_CODE }}
 
       - name: Sign AAB
         uses: r0adkll/sign-android-release@v1
