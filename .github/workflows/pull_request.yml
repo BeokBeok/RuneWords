@@ -26,18 +26,9 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          VERSION_FILE=build-logic/convention/src/main/java/plugin/AndroidApplicationConventionPlugin.kt
           BUILD_PATTERN='\.kts?$|(^|/)src/|^gradle/libs\.versions\.toml$|^gradle/wrapper/|^gradle\.properties$|^gradlew$|^config/detekt\.yml$|^\.editorconfig$'
-          VERSION_NAME_LINE_PATTERN='^[+-][[:space:]]*private const val (MAJOR|MINOR|PATCH)_VERSION = [0-9]+$'
 
           CHANGED_FILES=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
-
-          # 버전 이름 상수 줄만 바뀌었으면 VERSION_FILE을 변경 목록에서 뺀다.
-          OTHER_LINES=$(git diff -U0 "$BASE_SHA...$HEAD_SHA" -- "$VERSION_FILE" \
-            | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' | grep -vE "$VERSION_NAME_LINE_PATTERN" || true)
-          if [ -z "$OTHER_LINES" ]; then
-            CHANGED_FILES=$(echo "$CHANGED_FILES" | grep -vxF "$VERSION_FILE" || true)
-          fi
 
           if echo "$CHANGED_FILES" | grep -qE "$BUILD_PATTERN"; then
             echo "build=true" >> "$GITHUB_OUTPUT"

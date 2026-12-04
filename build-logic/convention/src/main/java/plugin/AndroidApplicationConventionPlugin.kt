@@ -17,18 +17,11 @@ internal class AndroidApplicationConventionPlugin : Plugin<Project> {
                 with(defaultConfig) {
                     applicationId = "com.beok.runewords"
                     targetSdk = 36
-                    versionCode = VERSION_CODE
-                    versionName = VERSION_NAME
+                    // CI가 -PversionCode, -PversionName으로 넘긴다. 로컬 빌드는 기본값을 쓴다.
+                    versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+                    versionName = providers.gradleProperty("versionName").orNull ?: "0.0.0-local"
                 }
             }
         }
-    }
-
-    companion object {
-        private const val MAJOR_VERSION = 3
-        private const val MINOR_VERSION = 10
-        private const val PATCH_VERSION = 0
-        const val VERSION_NAME = "$MAJOR_VERSION.$MINOR_VERSION.$PATCH_VERSION"
-        const val VERSION_CODE = 11917
     }
 }
