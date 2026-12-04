@@ -4,7 +4,7 @@
     <string name="title_rune_words">룬워드[레벨제한 %d]</string>
     <string name="title_options">옵션</string>
     <string name="title_simulation">제작 시뮬레이션</string>
-    <string name="simulation_guide">룬을 길게 눌러 순서대로 끌어 놓으세요.</string>
+    <string name="simulation_guide">룬을 순서대로 탭하세요.</string>
     <string name="simulation_failed">룬 순서가 달라 룬워드가 만들어지지 않았습니다.</string>
     <string name="simulation_reset">다시 하기</string>
 </resources>
