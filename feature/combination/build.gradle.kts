@@ -12,6 +12,7 @@ android {
 dependencies {
     implementation(project(":common:option"))
     api(libs.compose.runtime)
+    api(libs.compose.material3)
     implementation(libs.core.ktx)
     implementation(libs.compose.material.icons.core)
 
