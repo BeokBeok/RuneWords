@@ -18,9 +18,14 @@ internal class AndroidApplicationConventionPlugin : Plugin<Project> {
                     applicationId = "com.beok.runewords"
                     targetSdk = 36
                     // CI가 -PversionCode, -PversionName으로 넘긴다.
-                    // 로컬 빌드는 마지막 수동 배포(3.10.0, 12199) 값을 써서 설치된 앱보다 낮아지지 않게 한다.
+                    // 속성이 없으면 HEAD에서 가장 가까운 x.y.z 태그를 쓴다. 옛 v1.0.x 태그는 뺀다.
+                    // 태그가 없으면(얕은 clone 등) 마지막 수동 배포 값 3.10.0을 쓴다.
                     versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 12199
-                    versionName = providers.gradleProperty("versionName").orNull ?: "3.10.0"
+                    versionName = providers.gradleProperty("versionName").orNull
+                        ?: providers.exec {
+                            commandLine("git", "describe", "--tags", "--abbrev=0", "--match", "[0-9]*.[0-9]*.[0-9]*")
+                            isIgnoreExitValue = true
+                        }.standardOutput.asText.get().trim().ifEmpty { "3.10.0" }
                 }
             }
         }
