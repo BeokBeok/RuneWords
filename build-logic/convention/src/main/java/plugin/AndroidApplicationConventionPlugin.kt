@@ -27,6 +27,9 @@ internal class AndroidApplicationConventionPlugin : Plugin<Project> {
                                 "git", "describe", "--tags", "--abbrev=0",
                                 "--match", "[0-9]*.[0-9]*.[0-9]*",
                                 "--match", "v[0-9]*.[0-9]*.[0-9]*",
+                                // 3.13.0-beta1처럼 숫자와 점 밖의 문자가 있는 태그는 뺀다.
+                                "--exclude", "[0-9]*[!0-9.]*",
+                                "--exclude", "v*[!0-9.]*",
                             )
                             isIgnoreExitValue = true
                         }.standardOutput.asText.get().trim().removePrefix("v").ifEmpty { "3.10.0" }
