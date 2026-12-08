@@ -2,4 +2,5 @@
 <resources>
     <string name="home_title">디아2 룬워드</string>
     <string name="home_ranking">랭킹</string>
+    <string name="home_recent_runes">최근 본 룬</string>
 </resources>
