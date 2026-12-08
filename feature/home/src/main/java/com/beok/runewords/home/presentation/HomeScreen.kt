@@ -1,18 +1,25 @@
 package com.beok.runewords.home.presentation
 
+import android.content.Context
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,10 +30,16 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -110,27 +123,80 @@ private fun RankingAction(onRankingClick: () -> Unit) {
 private const val PreferencesName = "home"
 private const val KeyRankingTooltipSeen = "ranking_tooltip_seen"
 
+private const val KeyRecentRunes = "recent_runes"
+private const val RecentRuneCount = 3
+
 @Composable
 private fun HomeContent(modifier: Modifier, onRuneClick: (String) -> Unit) {
     val tracking = LocalTracker.current
-    Box(modifier = modifier.fillMaxSize()) {
-        LazyVerticalGrid(
-            modifier = Modifier.fillMaxSize(),
-            columns = GridCells.Adaptive(minSize = 128.dp)
-        ) {
-            items(Rune.all()) { item ->
-                RuneItem(
-                    item = item,
-                    modifier = Modifier
-                        .padding(20.dp)
-                        .clip(shape = RoundedCornerShape(size = 20.dp))
-                        .clickable {
-                            onRuneClick(item.name)
-                            tracking.logEvent(
-                                name = TrackingConstants.Rune.CLICK,
-                                bundle = bundleOf(TrackingConstants.Params.RUNE_NAME to item.name)
-                            )
-                        }
+    val context = LocalContext.current
+    val preferences =
+        remember { context.getSharedPreferences(PreferencesName, Context.MODE_PRIVATE) }
+    var recentRunes by remember {
+        mutableStateOf(
+            preferences.getString(KeyRecentRunes, null).orEmpty()
+                .split(",")
+                .mapNotNull { Rune.findByName(it) }
+        )
+    }
+    val onClick: (Rune) -> Unit = { rune ->
+        recentRunes = (listOf(rune) + recentRunes).distinct().take(RecentRuneCount)
+        val names = recentRunes.joinToString(",") { it.name }
+        preferences.edit().putString(KeyRecentRunes, names).apply()
+        onRuneClick(rune.name)
+        tracking.logEvent(
+            name = TrackingConstants.Rune.CLICK,
+            bundle = bundleOf(TrackingConstants.Params.RUNE_NAME to rune.name)
+        )
+    }
+    // 폴드 커버 화면처럼 좁은 화면에서도 5열이 되도록 최소 너비를 작게 둔다.
+    LazyVerticalGrid(
+        modifier = modifier.fillMaxSize(),
+        columns = GridCells.Adaptive(minSize = 64.dp),
+        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        if (recentRunes.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                RecentRunes(runes = recentRunes, onClick = onClick)
+            }
+        }
+        items(Rune.all()) { item ->
+            RuneItem(
+                item = item,
+                modifier = Modifier
+                    .clip(shape = RoundedCornerShape(size = 12.dp))
+                    .clickable { onClick(item) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecentRunes(runes: List<Rune>, onClick: (Rune) -> Unit) {
+    Column {
+        Text(
+            text = stringResource(id = R.string.home_recent_runes),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            runes.forEach { rune ->
+                AssistChip(
+                    onClick = { onClick(rune) },
+                    label = {
+                        Text(text = "${rune.number} ${stringResource(id = rune.nameResourceID)}")
+                    },
+                    leadingIcon = {
+                        Image(
+                            painter = painterResource(id = rune.iconResourceID),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = rune.tierColor),
+                    border = null
                 )
             }
         }
@@ -139,22 +205,43 @@ private fun HomeContent(modifier: Modifier, onRuneClick: (String) -> Unit) {
 
 @Composable
 private fun RuneItem(item: Rune, modifier: Modifier) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Image(
-            painter = painterResource(id = item.iconResourceID),
-            contentDescription = null,
+    Box(modifier = modifier.background(color = item.tierColor)) {
+        Column(
             modifier = Modifier
-                .width(50.dp)
-                .height(50.dp),
-            contentScale = ContentScale.Crop
-        )
+                .fillMaxWidth()
+                .padding(vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                painter = painterResource(id = item.iconResourceID),
+                contentDescription = null,
+                modifier = Modifier.size(36.dp),
+                contentScale = ContentScale.Crop
+            )
+            Text(
+                text = stringResource(id = item.nameResourceID),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1
+            )
+        }
         Text(
-            text = stringResource(id = item.nameResourceID),
-            color = MaterialTheme.colorScheme.primary
+            text = item.number.toString(),
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 3.dp, end = 5.dp)
         )
     }
 }
+
+private val Rune.number: Int get() = ordinal + 1
+
+/** 디아2 스킨에서 흔히 쓰는 룬 등급 색. 룬 이미지가 묻히지 않도록 반투명으로 깐다. */
+private val Rune.tierColor: Color
+    get() = when (number) {
+        in 1..9 -> Color(0xFF9E9E9E)
+        in 10..18 -> Color(0xFF4A90E2)
+        in 19..24 -> Color(0xFFF2C14E)
+        in 25..32 -> Color(0xFFE0483E)
+        else -> Color(0xFF9C6ADE)
+    }.copy(alpha = 0.3f)
