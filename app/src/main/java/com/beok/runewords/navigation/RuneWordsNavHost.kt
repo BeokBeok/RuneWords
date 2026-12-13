@@ -41,6 +41,13 @@ fun RuneWordsNavHost(
         },
         popExitTransition = {
             slideOutOfContainer(SlideDirection.End, tween(TransitionDurationMillis))
+        },
+        // navigation 2.10부터 제스처 뒤로가기는 이 값을 쓰고, 기본값은 페이드+축소다.
+        predictivePopEnterTransition = {
+            slideIntoContainer(SlideDirection.End, tween(TransitionDurationMillis))
+        },
+        predictivePopExitTransition = {
+            slideOutOfContainer(SlideDirection.End, tween(TransitionDurationMillis))
         }
     ) {
         homeScreen(
