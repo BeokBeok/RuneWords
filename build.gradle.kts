@@ -37,11 +37,15 @@ dependencyAnalysis {
                     "androidx.hilt:hilt-navigation-compose",
                     "org.junit.jupiter:junit-jupiter-api",
                     "org.assertj:assertj-core",
-                    "de.mannodermaus.junit5:android-test-core"
+                    "de.mannodermaus.junit5:android-test-core",
+                    // android-junit5 플러그인이 Compose UI 테스트 의존성을 보면 자동으로 추가한다.
+                    "de.mannodermaus.junit5:android-test-compose"
                 )
             }
             onIncorrectConfiguration {
                 severity("fail")
+                // 컨벤션 플러그인이 일괄 추가한다. Robolectric(JUnit4) 테스트만 있는 모듈에서는 runtime-only로 지적된다.
+                exclude("org.junit.jupiter:junit-jupiter-api")
             }
             onUsedTransitiveDependencies {
                 severity("warn")

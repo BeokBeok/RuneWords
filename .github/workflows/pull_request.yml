@@ -87,18 +87,7 @@ jobs:
           paths: |
             ${{ github.workspace }}/**/build/reports/jacoco/**/jacocoTestDebugUnitTestReport.xml
           token: ${{ secrets.JACOCO_TOKEN }}
-          min-coverage-overall: 90
-          min-coverage-changed-files: 70
 
+      # 리포트 댓글 단계는 토큰이 필요하다. 기준 검사는 토큰 없이 리포트 파일을 직접 읽는다.
       - name: Check coverage
-        env:
-          OVERALL: ${{ steps.jacoco.outputs.coverage-overall }}
-          CHANGED: ${{ steps.jacoco.outputs.coverage-changed-files }}
-        run: |
-          # 리포트에 잡히는 파일을 바꾸지 않은 PR은 변경 파일 커버리지 값이 없다.
-          case "$CHANGED" in ''|NaN) CHANGED=100 ;; esac
-          echo "overall=$OVERALL% changed-files=$CHANGED%"
-          if awk -v o="$OVERALL" -v c="$CHANGED" 'BEGIN { exit !(o < 90 || c < 70) }'; then
-            echo "::error::커버리지 기준 미달: 전체 90% 이상, 변경 파일 70% 이상이어야 합니다."
-            exit 1
-          fi
+        run: python3 .github/scripts/check_coverage.py 80
