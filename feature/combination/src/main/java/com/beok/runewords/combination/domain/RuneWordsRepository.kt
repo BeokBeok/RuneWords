@@ -2,21 +2,13 @@ package com.beok.runewords.combination.domain
 
 import com.beok.runewords.combination.domain.model.RuneWords
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 
 internal interface RuneWordsRepository {
 
     fun searchByRune(rune: String): Flow<List<RuneWords>>
 
-    class Fake : RuneWordsRepository {
+    class Fake(private val runeWords: (rune: String) -> Flow<List<RuneWords>>) : RuneWordsRepository {
 
-        override fun searchByRune(rune: String): Flow<List<RuneWords>> = flow {
-            emit(
-                listOf(
-                    RuneWords(name = "breath_of_the_dying"),
-                    RuneWords(name = "obsession")
-                )
-            )
-        }
+        override fun searchByRune(rune: String): Flow<List<RuneWords>> = runeWords(rune)
     }
 }

@@ -57,4 +57,4 @@ graph TD
 - **데이터**: Cloud Firestore, Firebase Remote Config, Room, kotlinx.serialization
 - **Firebase**: Analytics, Crashlytics, Performance, App Check (Play Integrity)
 - **성능**: Baseline Profile, Macrobenchmark
-- **테스트/품질**: JUnit 5, MockK, AssertJ, Konsist, detekt, ktlint, JaCoCo
+- **테스트/품질**: JUnit 5, MockK, AssertJ, Robolectric, Compose UI Test, Konsist, detekt, ktlint, JaCoCo

@@ -97,15 +97,13 @@ internal fun RuneWordsSimulationSheet(info: RuneWordsItem, onDismiss: () -> Unit
 @Composable
 private fun RuneWordsSimulation(info: RuneWordsItem, socketed: SnapshotStateList<Int>) {
     val runes = info.runeCombination
-    val insert = { index: Int -> if (index !in socketed && socketed.size < runes.size) socketed.add(index) }
-    val isComplete = runes.isNotEmpty() && socketed.size == runes.size
-    val isRuneWord = isComplete && socketed.map(runes::get) == runes
+    val insert = { index: Int -> if (canSocket(index, socketed, runes)) socketed.add(index) }
+    val isComplete = isComplete(socketed, runes)
+    val isRuneWord = isRuneWord(socketed, runes)
     // 아이템 종류마다 옵션이 다른 룬워드(영혼 등)는 구역 하나를 골라 제작한다.
     val sections = info.optionSections
     var sectionIndex by rememberSaveable(info.name) { mutableIntStateOf(0) }
-    // 고른 아이템 종류는 칩에 이미 보이므로 결과에서는 구역 제목을 뺀다.
-    val craftSections = (if (sections.size > 1) listOf(sections[sectionIndex]) else sections)
-        .map { it.copy(title = null) }
+    val craftSections = craftSections(sections, sectionIndex)
 
     Column(
         modifier = Modifier

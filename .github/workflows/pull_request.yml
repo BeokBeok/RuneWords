@@ -87,3 +87,7 @@ jobs:
           paths: |
             ${{ github.workspace }}/**/build/reports/jacoco/**/jacocoTestDebugUnitTestReport.xml
           token: ${{ secrets.JACOCO_TOKEN }}
+
+      # 리포트 댓글 단계는 토큰이 필요하다. 기준 검사는 토큰 없이 리포트 파일을 직접 읽는다.
+      - name: Check coverage
+        run: python3 .github/scripts/check_coverage.py 80
