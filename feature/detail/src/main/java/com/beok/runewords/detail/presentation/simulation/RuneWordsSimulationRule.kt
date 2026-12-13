@@ -1,0 +1,19 @@
+package com.beok.runewords.detail.presentation.simulation
+
+import com.beok.runewords.common.model.Rune
+import com.beok.runewords.common.option.RuneWordOptionSection
+
+/** 이미 넣은 룬이 아니고 빈 홈이 남아 있을 때만 넣는다. */
+internal fun canSocket(index: Int, socketed: List<Int>, runes: List<Rune>): Boolean =
+    index !in socketed && socketed.size < runes.size
+
+internal fun isComplete(socketed: List<Int>, runes: List<Rune>): Boolean =
+    runes.isNotEmpty() && socketed.size == runes.size
+
+/** 같은 룬이 두 번 들어가는 룬워드가 있어 인덱스가 아니라 룬 순서로 비교한다. */
+internal fun isRuneWord(socketed: List<Int>, runes: List<Rune>): Boolean =
+    isComplete(socketed, runes) && socketed.map(runes::get) == runes
+
+/** 아이템 종류마다 옵션이 다르면 고른 구역 하나만 쓴다. 고른 종류는 칩에 보이므로 제목은 뺀다. */
+internal fun craftSections(sections: List<RuneWordOptionSection>, selectedIndex: Int): List<RuneWordOptionSection> =
+    (if (sections.size > 1) listOf(sections[selectedIndex]) else sections).map { it.copy(title = null) }

@@ -84,14 +84,11 @@ internal class NamingConventionTest {
     }
 
     @Test
-    fun `ViewModel은_presentation 패키지에 있어야 한다`() {
+    fun `ViewModel은 뒤에 ViewModel을 붙이며_presentation 패키지에 있어야 한다`() {
         Konsist
             .scopeFromProject()
             .classes()
             .withAllParentsOf(ViewModel::class)
-            .assertTrue {
-                it.name.endsWith("ViewModel")
-                it.resideInPackage(name = "..presentation")
-            }
+            .assertTrue { it.name.endsWith("ViewModel") && it.resideInPackage(name = "..presentation") }
     }
 }
