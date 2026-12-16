@@ -26,14 +26,16 @@ internal class FirebaseModule {
     @Singleton
     fun providesRemoteConfig(): FirebaseRemoteConfig = Firebase.remoteConfig.apply {
         setDefaultsAsync(R.xml.remote_config_defaults)
-    }.also {
-        if (BuildConfig.DEBUG) {
-            it.setConfigSettingsAsync(
-                FirebaseRemoteConfigSettings.Builder()
-                    .setMinimumFetchIntervalInSeconds(0)
-                    .build()
-            )
-        }
-        it.fetchAndActivate()
+        // 기본값 12시간이면 강제 업데이트 버전이 늦게 반영된다.
+        val fetchIntervalSeconds = if (BuildConfig.DEBUG) 0L else FETCH_INTERVAL_SECONDS
+        setConfigSettingsAsync(
+            FirebaseRemoteConfigSettings.Builder()
+                .setMinimumFetchIntervalInSeconds(fetchIntervalSeconds)
+                .build()
+        )
+    }
+
+    private companion object {
+        private const val FETCH_INTERVAL_SECONDS = 3_600L
     }
 }

@@ -1,6 +1,7 @@
 package com.beok.runewords
 
-import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +40,7 @@ import com.google.android.play.core.review.ReviewManagerFactory
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 @AndroidEntryPoint
 internal class RuneWordsActivity : ComponentActivity() {
@@ -56,16 +59,10 @@ internal class RuneWordsActivity : ComponentActivity() {
     private val inAppUpdateLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { result ->
-        when (result.resultCode) {
-            Activity.RESULT_OK -> {
-                Toast.makeText(this, R.string.downloading, Toast.LENGTH_SHORT).show()
-            }
-
-            ActivityResult.RESULT_IN_APP_UPDATE_FAILED -> {
-                Toast.makeText(this, R.string.downloading_failed, Toast.LENGTH_SHORT).show()
-            }
-
-            // RESULT_CANCELED: UpdateRequiredScreen이 업데이트 버튼을 보여준다.
+        // RESULT_OK: IMMEDIATE는 Play가 설치 후 앱을 다시 시작한다.
+        // RESULT_CANCELED: UpdateRequiredScreen이 업데이트 버튼을 보여준다.
+        if (result.resultCode == ActivityResult.RESULT_IN_APP_UPDATE_FAILED) {
+            Toast.makeText(this, R.string.downloading_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -154,12 +151,15 @@ internal class RuneWordsActivity : ComponentActivity() {
                 when (appUpdateInfo.updateAvailability()) {
                     UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS,
                     UpdateAvailability.UPDATE_AVAILABLE -> {
-                        inAppUpdateManager.startUpdateFlowForResult(
-                            appUpdateInfo,
-                            updateResultStarter,
-                            AppUpdateOptions.defaultOptions(AppUpdateType.IMMEDIATE),
-                            REQ_IN_APP_UPDATE
-                        )
+                        val isAllowed = appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+                        val isStarted = isAllowed &&
+                            inAppUpdateManager.startUpdateFlowForResult(
+                                appUpdateInfo,
+                                updateResultStarter,
+                                AppUpdateOptions.defaultOptions(AppUpdateType.IMMEDIATE),
+                                REQ_IN_APP_UPDATE
+                            )
+                        if (!isStarted) openPlayStore()
                     }
 
                     else -> {
@@ -174,6 +174,16 @@ internal class RuneWordsActivity : ComponentActivity() {
                     event = InAppUpdateContract.Event.UpdateUnavailable
                 )
             }
+    }
+
+    private fun openPlayStore() {
+        val intent = Intent(Intent.ACTION_VIEW, "market://details?id=$packageName".toUri())
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Timber.w(e)
+            Toast.makeText(this, R.string.downloading_failed, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun resumeUpdateIfInProgress() {
