@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="title_type">타입</string>
-    <string name="title_rune_words">룬워드[레벨제한 %d]</string>
-    <string name="title_options">옵션</string>
+    <string name="detail_back">뒤로</string>
+    <string name="detail_level">레벨 %d</string>
     <string name="title_simulation">제작 시뮬레이션</string>
     <string name="simulation_guide">룬을 순서대로 탭하세요.</string>
     <string name="simulation_failed">룬 순서가 달라 룬워드가 만들어지지 않았습니다.</string>

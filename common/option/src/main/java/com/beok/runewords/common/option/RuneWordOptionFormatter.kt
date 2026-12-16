@@ -3,7 +3,18 @@ package com.beok.runewords.common.option
 import com.beok.runewords.common.option.R
 import java.math.BigDecimal
 
-data class FormattedOptionLine(val text: String, val isVariable: Boolean)
+/**
+ * 옵션 한 줄. [label]과 [value]가 있으면 화면은 이름을 왼쪽, 값을 오른쪽에 둔다.
+ * 값이 2개 이상이거나 없는 옵션, 값에 단위 글자가 붙은 옵션은 둘 다 null이고 [text]를 한 줄로 쓴다.
+ * [isPerLevel]이면 [value]는 캐릭터 레벨당 계수다.
+ */
+data class FormattedOptionLine(
+    val text: String,
+    val isVariable: Boolean,
+    val label: String? = null,
+    val value: String? = null,
+    val isPerLevel: Boolean = false
+)
 
 data class FormattedOptionSection(val title: String?, val lines: List<FormattedOptionLine>)
 
@@ -29,7 +40,7 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
         val ranges = option.args.filterIsInstance<OptionArg.Rolled>().map {
             formatRolledRange(it.range)
         }
-        return FormattedOptionLine(
+        val line = FormattedOptionLine(
             text = if (ranges.isEmpty()) {
                 text
             } else {
@@ -37,7 +48,40 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
             },
             isVariable = option.args.any(OptionArg::isVariable)
         )
+        return splitLabelValue(option)?.let { (label, value) ->
+            line.copy(label = label, value = value, isPerLevel = option.args.single().isPerLevel)
+        } ?: line
     }
+
+    /**
+     * 값이 하나인 옵션을 이름과 값으로 나눈다. 나눌 수 없으면 null을 돌려준다.
+     * 형식 문자열에 표시 문자를 넣어 값 자리를 찾는다. 이름은 필터 칩과 같은 규칙으로 만든다.
+     */
+    private fun splitLabelValue(option: RuneWordOption): Pair<String, String>? {
+        val argText = option.args.singleOrNull()?.let(::formatSplitValue) ?: return null
+        val marked = getString(option.type.templateResID, arrayOf(VALUE_MARK))
+        // 값에 단위 글자가 붙으면(예: 5초, 15%만큼) 이름만으로는 뜻이 안 통한다.
+        val match = VALUE_SLOT.find(marked)?.takeIf { marked.isBoundaryAround(it.range) }
+        val label = match?.let { OptionFilterLabel.stripValues(marked.removeRange(it.range)) }
+        return if (match == null || label.isNullOrBlank()) null else label to match.value.replace(VALUE_MARK, argText)
+    }
+
+    /** 레벨 비례 값은 계수만 쓴다. "레벨당"은 화면이 따로 붙인다. */
+    private fun formatSplitValue(arg: OptionArg): String? = when (arg) {
+        is OptionArg.PerLevel -> arg.factor.toPlainString()
+        is OptionArg.PerLevelRange -> formatRange(arg.minFactor, arg.maxFactor)
+        is OptionArg.Fixed, is OptionArg.Range, is OptionArg.DamageRange -> formatArg(arg)
+        else -> null
+    }
+
+    private fun String.isBoundaryAround(range: IntRange): Boolean =
+        isBoundaryAt(range.first - 1) && isBoundaryAt(range.last + 1)
+
+    private fun String.isBoundaryAt(index: Int): Boolean =
+        getOrNull(index)?.let { it.isWhitespace() || it in "()" } ?: true
+
+    private val OptionArg.isPerLevel: Boolean
+        get() = this is OptionArg.PerLevel || this is OptionArg.PerLevelRange
 
     private fun formatRolledRange(range: OptionArg): String = when (range) {
         is OptionArg.Range -> formatRange(range.min, range.max)
@@ -66,6 +110,11 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
         R.string.option_value_range,
         arrayOf(min.toPlainString(), max.toPlainString())
     )
+
+    private companion object {
+        const val VALUE_MARK = "\u0000"
+        val VALUE_SLOT = Regex("""[+-]?$VALUE_MARK%?""")
+    }
 
     /** 소수점 뒤의 불필요한 0을 지운다. 예: 1.50 -> 1.5, 300.0 -> 300 */
     private fun Number.toPlainString(): String =

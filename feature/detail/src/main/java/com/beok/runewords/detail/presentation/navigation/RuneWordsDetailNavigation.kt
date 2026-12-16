@@ -13,12 +13,17 @@ fun NavController.navigateToDetail(runeWordName: String) {
     }
 }
 
-fun NavGraphBuilder.detailScreen(showReviewWriteForm: () -> Unit, onRuneClick: (String) -> Unit) {
+fun NavGraphBuilder.detailScreen(
+    showReviewWriteForm: () -> Unit,
+    onBackClick: () -> Unit,
+    onRuneClick: (String) -> Unit
+) {
     composable<Detail>(
         deepLinks = listOf(navDeepLink<Detail>(basePath = "$DeepLinkBaseUrl/runewords"))
     ) {
         DetailRoute(
             showReviewWriteForm = showReviewWriteForm,
+            onBackClick = onBackClick,
             onRuneClick = onRuneClick
         )
     }

@@ -80,6 +80,7 @@ fun RuneWordsNavHost(
         )
         detailScreen(
             showReviewWriteForm = showReviewWriteForm,
+            onBackClick = { navController.popBackStack() },
             onRuneClick = {
                 navController.navigateToCombination(it) {
                     popUpTo<Combination> {

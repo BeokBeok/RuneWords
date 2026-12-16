@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="title_type">Type</string>
-    <string name="title_rune_words">RuneWords[Req Level %d]</string>
-    <string name="title_options">Option</string>
+    <string name="detail_back">Back</string>
+    <string name="detail_level">Lv. %d</string>
     <string name="title_simulation">Crafting simulation</string>
     <string name="simulation_guide">Tap each rune in order.</string>
     <string name="simulation_failed">The rune order is wrong. No rune word was made.</string>

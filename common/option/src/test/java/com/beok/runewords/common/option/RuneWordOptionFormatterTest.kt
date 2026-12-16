@@ -47,7 +47,12 @@ class RuneWordOptionFormatterTest {
 
         // then
         assertEquals(
-            expected = FormattedOptionLine(text = "냉기 피해 3~14 추가", isVariable = false),
+            expected = FormattedOptionLine(
+                text = "냉기 피해 3~14 추가",
+                isVariable = false,
+                label = "냉기 피해 추가",
+                value = "3~14"
+            ),
             actual = actual
         )
     }
@@ -100,7 +105,13 @@ class RuneWordOptionFormatterTest {
             actual = actual.first().lines.first().text
         )
         assertEquals(
-            expected = FormattedOptionLine(text = "생명력 +(캐릭터 레벨 x 1~1.5)", isVariable = true),
+            expected = FormattedOptionLine(
+                text = "생명력 +(캐릭터 레벨 x 1~1.5)",
+                isVariable = true,
+                label = "생명력",
+                value = "+1~1.5",
+                isPerLevel = true
+            ),
             actual = actual.first().lines.first { it.text.startsWith("생명력 +") }
         )
     }
@@ -203,5 +214,86 @@ class RuneWordOptionFormatterTest {
 
         // then
         assertEquals(expected = listOf("+3 심연 (악마술사 전용)", "+5 부활"), actual = actual)
+    }
+
+    @Test
+    fun `값이 하나인 옵션은_이름과 값으로 나눈다`() {
+        // given
+        val sections = listOf(
+            RuneWordOptionSection(
+                options = listOf(
+                    option(OptionType.ENHANCED_DAMAGE, Range(255, 325)),
+                    option(OptionType.ATTACKER_TAKES_DAMAGE, Fixed(14)),
+                    option(OptionType.ENEMY_LIGHTNING_RESISTANCE, Range(45, 55)),
+                    option(OptionType.VITALITY, PerLevel(0.5))
+                )
+            )
+        )
+
+        // when
+        val ko = koFormatter.format(sections).single().lines.map { Triple(it.label, it.value, it.isPerLevel) }
+        val en = enFormatter.format(sections).single().lines.map { Triple(it.label, it.value, it.isPerLevel) }
+
+        // then
+        assertEquals(
+            expected = listOf(
+                Triple("피해 증가", "+255~325%", false),
+                Triple("공격자가 피해를 받음", "14", false),
+                Triple("적의 번개 저항", "-45~55%", false),
+                Triple("활력", "+0.5", true)
+            ),
+            actual = ko
+        )
+        assertEquals(
+            expected = listOf(
+                Triple("Enhanced damage", "+255-325%", false),
+                Triple("Attacker takes damage", "14", false),
+                Triple("Enemy lightning resistance", "-45-55%", false),
+                Triple("Vitality", "+0.5", true)
+            ),
+            actual = en
+        )
+    }
+
+    @Test
+    fun `값이 둘 이상이거나 없거나 단위가 붙은 옵션은_나누지 않는다`() {
+        // given
+        val sections = listOf(
+            RuneWordOptionSection(
+                options = listOf(
+                    option(
+                        OptionType.CHANCE_TO_CAST_WHEN_YOU_KILL,
+                        Fixed(50),
+                        Fixed(20),
+                        OptionArg.SkillName(Skill.CHAIN_LIGHTNING)
+                    ),
+                    option(OptionType.PREVENT_MONSTER_HEAL),
+                    option(OptionType.WEREBEAR_STRIKES_GRANT_MARK, Fixed(5)),
+                    option(OptionType.DAMAGE_TAKEN_GOES_TO_MANA, Fixed(15))
+                )
+            )
+        )
+
+        // when
+        val actual = koFormatter.format(sections).single().lines
+
+        // then
+        assertEquals(expected = listOf(null, null, null, null), actual = actual.map(FormattedOptionLine::label))
+        assertEquals(expected = listOf(null, null, null, null), actual = actual.map(FormattedOptionLine::value))
+    }
+
+    @Test
+    fun `모든 룬워드에서_나눈 옵션은 이름과 값이 비지 않는다`() {
+        RuneWordOptionCatalog.runeWordNames.forEach { name ->
+            val sections = RuneWordOptionCatalog.find(name).orEmpty()
+            listOf(enFormatter, koFormatter).forEach { formatter ->
+                formatter.format(sections).flatMap(FormattedOptionSection::lines)
+                    .filter { it.label != null }
+                    .forEach { line ->
+                        assert(line.label!!.isNotBlank() && !line.value.isNullOrBlank()) { "$name: $line" }
+                        assert('\u0000' !in line.label + line.value) { "$name: $line" }
+                    }
+            }
+        }
     }
 }
