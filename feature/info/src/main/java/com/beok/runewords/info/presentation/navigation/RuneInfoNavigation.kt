@@ -15,10 +15,12 @@ fun NavController.navigateToRuneInfo(rune: String, navOptions: NavOptions? = nul
     )
 }
 
-fun NavGraphBuilder.runeInfoScreen() {
+fun NavGraphBuilder.runeInfoScreen(onBackClick: () -> Unit, onRuneClick: (String) -> Unit) {
     composable<RuneInfo> { navBackStackEntry ->
         RuneInfoScreen(
-            rune = Rune.findByName(navBackStackEntry.toRoute<RuneInfo>().rune)
+            rune = Rune.findByName(navBackStackEntry.toRoute<RuneInfo>().rune),
+            onBackClick = onBackClick,
+            onRuneClick = { onRuneClick(it.name) }
         )
     }
 }

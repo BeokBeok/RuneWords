@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navOptions
 import com.beok.runewords.combination.presentation.navigation.Combination
 import com.beok.runewords.combination.presentation.navigation.combinationScreen
 import com.beok.runewords.combination.presentation.navigation.navigateToCombination
@@ -13,6 +14,7 @@ import com.beok.runewords.detail.presentation.navigation.detailScreen
 import com.beok.runewords.detail.presentation.navigation.navigateToDetail
 import com.beok.runewords.home.presentation.navigation.Home
 import com.beok.runewords.home.presentation.navigation.homeScreen
+import com.beok.runewords.info.presentation.navigation.RuneInfo
 import com.beok.runewords.info.presentation.navigation.navigateToRuneInfo
 import com.beok.runewords.info.presentation.navigation.runeInfoScreen
 import com.beok.runewords.ranking.presentation.navigation.navigateToRanking
@@ -67,7 +69,13 @@ fun RuneWordsNavHost(
             },
             showInterstitial = showInterstitial
         )
-        runeInfoScreen()
+        runeInfoScreen(
+            onBackClick = { navController.popBackStack() },
+            // 룬 정보끼리 이동해도 뒤로가기 한 번에 조합 화면으로 돌아가게 한다.
+            onRuneClick = {
+                navController.navigateToRuneInfo(it, navOptions { popUpTo<RuneInfo> { inclusive = true } })
+            }
+        )
         detailScreen(
             showReviewWriteForm = showReviewWriteForm,
             onRuneClick = {

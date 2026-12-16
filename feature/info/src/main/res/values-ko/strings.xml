@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_weapon">무기</string>
-    <string name="title_helm">투구</string>
-    <string name="title_armor">갑옷</string>
+    <string name="title_helm_armor">투구·갑옷</string>
     <string name="title_shield">방패</string>
+    <string name="info_effect">효과</string>
+    <string name="info_transmute">합성</string>
+    <string name="info_make">만들기</string>
+    <string name="info_next_rune">다음 룬</string>
+    <string name="info_back">뒤로</string>
 </resources>
