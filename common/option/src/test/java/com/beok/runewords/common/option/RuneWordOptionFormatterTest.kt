@@ -23,7 +23,10 @@ class RuneWordOptionFormatterTest {
                 val lines = formatter.format(sections).flatMap(FormattedOptionSection::lines)
                 assertEquals(
                     expected = sections.sumOf { it.options.size },
-                    actual = lines.count { it.text.isNotBlank() && !formatSpecifier.containsMatchIn(it.text) },
+                    actual = lines.count {
+                        it.text.isNotBlank() &&
+                            !formatSpecifier.containsMatchIn(it.text)
+                    },
                     message = "$name 의 옵션 문구가 비었거나 형식 문자가 남았습니다."
                 )
             }
@@ -34,14 +37,19 @@ class RuneWordOptionFormatterTest {
     fun `피해 범위는_범위로 표시하지만 강조하지 않는다`() {
         // given
         val sections = listOf(
-            RuneWordOptionSection(options = listOf(option(OptionType.ADDS_COLD_DAMAGE, OptionArg.DamageRange(3, 14))))
+            RuneWordOptionSection(
+                options = listOf(option(OptionType.ADDS_COLD_DAMAGE, OptionArg.DamageRange(3, 14)))
+            )
         )
 
         // when
         val actual = koFormatter.format(sections).single().lines.single()
 
         // then
-        assertEquals(expected = FormattedOptionLine(text = "냉기 피해 3~14 추가", isVariable = false), actual = actual)
+        assertEquals(
+            expected = FormattedOptionLine(text = "냉기 피해 3~14 추가", isVariable = false),
+            actual = actual
+        )
     }
 
     @Test
@@ -83,7 +91,10 @@ class RuneWordOptionFormatterTest {
         val actual = koFormatter.format(sections)
 
         // then
-        assertEquals(expected = listOf("갑옷", "무기"), actual = actual.map(FormattedOptionSection::title))
+        assertEquals(
+            expected = listOf("갑옷", "무기"),
+            actual = actual.map(FormattedOptionSection::title)
+        )
         assertEquals(
             expected = "피격 시 20% 확률로 15 레벨 냉기 갑옷 시전",
             actual = actual.first().lines.first().text
@@ -113,7 +124,10 @@ class RuneWordOptionFormatterTest {
         // then
         assertEquals(expected = listOf("최대 피해 +(캐릭터 레벨 x 3)", "생명력 +(캐릭터 레벨 x 1~1.5)"), actual = ko)
         assertEquals(
-            expected = listOf("+(character level x 3) to maximum damage", "+(character level x 1-1.5) to life"),
+            expected = listOf(
+                "+(character level x 3) to maximum damage",
+                "+(character level x 1-1.5) to life"
+            ),
             actual = en
         )
     }
@@ -133,7 +147,8 @@ class RuneWordOptionFormatterTest {
         )
 
         // when
-        val actual = enFormatter.format(sections).single().lines.map(FormattedOptionLine::isVariable)
+        val lines = enFormatter.format(sections).single().lines
+        val actual = lines.map(FormattedOptionLine::isVariable)
 
         // then
         assertEquals(expected = listOf(true, false, false, true), actual = actual)

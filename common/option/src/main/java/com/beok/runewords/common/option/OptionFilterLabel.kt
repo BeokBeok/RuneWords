@@ -18,7 +18,8 @@ object OptionFilterLabel {
         OptionType.CHANCE_TO_CAST_ON_ATTACK to R.string.option_filter_cast_on_attack,
         OptionType.CHANCE_TO_CAST_WHEN_YOU_KILL to R.string.option_filter_cast_when_you_kill,
         OptionType.CHANCE_TO_CAST_WHEN_YOU_DIE to R.string.option_filter_cast_when_you_die,
-        OptionType.CHANCE_TO_CAST_WHEN_YOU_LEVEL_UP to R.string.option_filter_cast_when_you_level_up,
+        OptionType.CHANCE_TO_CAST_WHEN_YOU_LEVEL_UP to
+            R.string.option_filter_cast_when_you_level_up,
         OptionType.AURA_WHEN_EQUIPPED to R.string.option_filter_aura
     )
 

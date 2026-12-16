@@ -77,11 +77,12 @@ internal class CombinationViewModelTest {
         assertEquals(expected = CombinationState.Loading, actual = states.last())
     }
 
-    private fun viewModel(rune: Rune, runeWords: (String) -> Flow<List<RuneWords>>) = CombinationViewModel(
-        savedStateHandle = SavedStateHandle(mapOf("rune" to rune.name)),
-        runeWordsRepository = RuneWordsRepository.Fake(runeWords),
-        runeWordsItemMapper = RuneWordsItemMapper(context)
-    )
+    private fun viewModel(rune: Rune, runeWords: (String) -> Flow<List<RuneWords>>) =
+        CombinationViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("rune" to rune.name)),
+            runeWordsRepository = RuneWordsRepository.Fake(runeWords),
+            runeWordsItemMapper = RuneWordsItemMapper(context)
+        )
 
     private fun TestScope.collectStates(viewModel: CombinationViewModel): List<CombinationState> {
         val states = mutableListOf<CombinationState>()

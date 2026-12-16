@@ -89,6 +89,9 @@ internal class NamingConventionTest {
             .scopeFromProject()
             .classes()
             .withAllParentsOf(ViewModel::class)
-            .assertTrue { it.name.endsWith("ViewModel") && it.resideInPackage(name = "..presentation") }
+            .assertTrue {
+                it.name.endsWith("ViewModel") &&
+                    it.resideInPackage(name = "..presentation")
+            }
     }
 }

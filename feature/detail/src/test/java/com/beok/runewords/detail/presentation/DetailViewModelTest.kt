@@ -58,7 +58,8 @@ internal class DetailViewModelTest {
     @Test
     fun `상세 정보를 불러오지 못하면_실패 상태입니다`() = runTest {
         // given
-        val viewModel = viewModel(runeWordName = "enigma") { flow { throw IllegalStateException() } }
+        val viewModel =
+            viewModel(runeWordName = "enigma") { flow { throw IllegalStateException() } }
 
         // when
         val states = collectStates(viewModel)
@@ -79,11 +80,12 @@ internal class DetailViewModelTest {
         assertEquals(expected = DetailState.Loading, actual = states.last())
     }
 
-    private fun viewModel(runeWordName: String, detail: (String) -> Flow<RuneWordsDetail>) = DetailViewModel(
-        savedStateHandle = SavedStateHandle(mapOf("runeWordName" to runeWordName)),
-        runeWordsDetailRepository = RuneWordsDetailRepository.Fake(detail),
-        runeWordsItemMapper = RuneWordsItemMapper(context)
-    )
+    private fun viewModel(runeWordName: String, detail: (String) -> Flow<RuneWordsDetail>) =
+        DetailViewModel(
+            savedStateHandle = SavedStateHandle(mapOf("runeWordName" to runeWordName)),
+            runeWordsDetailRepository = RuneWordsDetailRepository.Fake(detail),
+            runeWordsItemMapper = RuneWordsItemMapper(context)
+        )
 
     private fun TestScope.collectStates(viewModel: DetailViewModel): List<DetailState> {
         val states = mutableListOf<DetailState>()

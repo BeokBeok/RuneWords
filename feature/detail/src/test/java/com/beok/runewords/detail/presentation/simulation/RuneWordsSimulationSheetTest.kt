@@ -55,10 +55,16 @@ internal class RuneWordsSimulationSheetTest {
         show(sections = listOf(section(OptionType.LIFE, 300)))
         listOf(Rune.ITH, Rune.JAH, Rune.BER).forEach(::tapRune)
 
-        composeRule.onNodeWithContentDescription(context.getString(R.string.simulation_reset)).performClick()
+        composeRule.onNodeWithContentDescription(
+            context.getString(R.string.simulation_reset)
+        ).performClick()
 
-        composeRule.onNodeWithText(context.getString(R.string.simulation_failed)).assertDoesNotExist()
-        composeRule.onNodeWithContentDescription(context.getString(R.string.simulation_reset)).assertIsNotEnabled()
+        composeRule.onNodeWithText(
+            context.getString(R.string.simulation_failed)
+        ).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(
+            context.getString(R.string.simulation_reset)
+        ).assertIsNotEnabled()
     }
 
     @Test
@@ -70,7 +76,9 @@ internal class RuneWordsSimulationSheetTest {
             )
         )
 
-        composeRule.onNodeWithText(context.getString(OptionSectionTitle.WEAPON.titleResID)).performClick()
+        composeRule.onNodeWithText(
+            context.getString(OptionSectionTitle.WEAPON.titleResID)
+        ).performClick()
         runes.forEach(::tapRune)
 
         composeRule.onNodeWithText("+100 to life").assertExists()
@@ -80,7 +88,11 @@ internal class RuneWordsSimulationSheetTest {
     private fun show(sections: List<RuneWordOptionSection>) {
         composeRule.setContent {
             RuneWordsSimulationSheet(
-                info = RuneWordsItem(name = "enigma", runeCombination = runes, optionSections = sections),
+                info = RuneWordsItem(
+                    name = "enigma",
+                    runeCombination = runes,
+                    optionSections = sections
+                ),
                 onDismiss = {}
             )
         }
@@ -88,9 +100,14 @@ internal class RuneWordsSimulationSheetTest {
 
     // 넣은 룬은 홈에도 같은 설명으로 그려지므로, 왼쪽 목록에 있는 첫 번째 노드를 누른다.
     private fun tapRune(rune: Rune) {
-        composeRule.onAllNodesWithContentDescription(context.getString(rune.nameResourceID)).onFirst().performClick()
+        composeRule.onAllNodesWithContentDescription(
+            context.getString(rune.nameResourceID)
+        ).onFirst().performClick()
     }
 
     private fun section(type: OptionType, value: Int, title: OptionSectionTitle? = null) =
-        RuneWordOptionSection(options = listOf(RuneWordOption(type, listOf(OptionArg.Fixed(value)))), title = title)
+        RuneWordOptionSection(
+            options = listOf(RuneWordOption(type, listOf(OptionArg.Fixed(value)))),
+            title = title
+        )
 }

@@ -117,7 +117,10 @@ private fun RankingContent(
         }
         if (state.runes.isNotEmpty()) {
             sectionHeader(titleResID = R.string.ranking_runes)
-            itemsIndexed(items = state.runes, key = { _, rune -> "rune_${rune.name}" }) { index, rune ->
+            itemsIndexed(
+                items = state.runes,
+                key = { _, rune -> "rune_${rune.name}" }
+            ) { index, rune ->
                 RankingRow(rank = index + 1, onClick = { onRuneClick(rune.name) }) {
                     Image(
                         painter = painterResource(id = rune.iconResourceID),

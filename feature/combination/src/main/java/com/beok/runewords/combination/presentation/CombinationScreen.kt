@@ -127,7 +127,11 @@ internal fun CombinationRoute(
                 } else {
                     showInterstitial { selectedKeys = keys }
                 }
-                tracking.logOptionFilterApply(runeName = rune.name, keys = keys, resultCount = resultCount)
+                tracking.logOptionFilterApply(
+                    runeName = rune.name,
+                    keys = keys,
+                    resultCount = resultCount
+                )
             },
             onDismiss = { isFilterOpen = false }
         )
@@ -142,7 +146,8 @@ private fun rememberOptionFilter(runeWords: List<RuneWordsItem>?): OptionFilter?
         runeWords ?: return@remember null
         OptionFilter(
             optionsByRuneWord = runeWords.associate { item ->
-                item.name to RuneWordOptionCatalog.find(item.name).orEmpty().flatMap(RuneWordOptionSection::options)
+                val sections = RuneWordOptionCatalog.find(item.name).orEmpty()
+                item.name to sections.flatMap(RuneWordOptionSection::options)
             },
             labelOf = { type -> OptionFilterLabel.label(type, resources::getString) }
         )
@@ -162,7 +167,11 @@ private fun CombinationBody(
             val matching = filter?.matchingRuneWords(activeKeys)
             Column {
                 if (filter != null && activeKeys.isNotEmpty()) {
-                    ActiveFilterRow(filter = filter, activeKeys = activeKeys, onRemoveKey = onRemoveKey)
+                    ActiveFilterRow(
+                        filter = filter,
+                        activeKeys = activeKeys,
+                        onRemoveKey = onRemoveKey
+                    )
                 }
                 CombinationContent(
                     runeWords = state.value
@@ -295,7 +304,11 @@ private fun OptionFilter.matchedTags(runeWordName: String, keys: Set<String>): L
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActiveFilterRow(filter: OptionFilter, activeKeys: Set<String>, onRemoveKey: (String) -> Unit) {
+private fun ActiveFilterRow(
+    filter: OptionFilter,
+    activeKeys: Set<String>,
+    onRemoveKey: (String) -> Unit
+) {
     FlowRow(
         modifier = Modifier
             .fillMaxWidth()

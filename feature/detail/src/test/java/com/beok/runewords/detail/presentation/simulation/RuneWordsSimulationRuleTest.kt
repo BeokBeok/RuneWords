@@ -67,7 +67,8 @@ internal class RuneWordsSimulationRuleTest {
 
     @Test
     fun `구역이 하나면_그 구역을 제목 없이 쓴다`() {
-        val sections = listOf(RuneWordOptionSection(options = emptyList(), title = OptionSectionTitle.HELM))
+        val sections =
+            listOf(RuneWordOptionSection(options = emptyList(), title = OptionSectionTitle.HELM))
 
         assertEquals(
             expected = listOf(RuneWordOptionSection(options = emptyList(), title = null)),

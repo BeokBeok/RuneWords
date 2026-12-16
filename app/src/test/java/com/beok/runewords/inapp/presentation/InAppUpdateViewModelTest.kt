@@ -56,7 +56,10 @@ internal class InAppUpdateViewModelTest {
 
         viewModel.handleEvent(InAppUpdateContract.Event.CheckInAppUpdateType(version = "3.9.0"))
 
-        assertEquals(expected = InAppUpdateContract.Effect.ForceUpdate, actual = viewModel.effect.first())
+        assertEquals(
+            expected = InAppUpdateContract.Effect.ForceUpdate,
+            actual = viewModel.effect.first()
+        )
     }
 
     @Test
@@ -71,7 +74,9 @@ internal class InAppUpdateViewModelTest {
             }
         )
 
-        repeat(2) { viewModel.handleEvent(InAppUpdateContract.Event.CheckInAppUpdateType(version = "3.9.0")) }
+        repeat(2) {
+            viewModel.handleEvent(InAppUpdateContract.Event.CheckInAppUpdateType(version = "3.9.0"))
+        }
 
         assertEquals(expected = 1, actual = fetchCount)
     }

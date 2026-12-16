@@ -15,5 +15,10 @@ internal fun isRuneWord(socketed: List<Int>, runes: List<Rune>): Boolean =
     isComplete(socketed, runes) && socketed.map(runes::get) == runes
 
 /** 아이템 종류마다 옵션이 다르면 고른 구역 하나만 쓴다. 고른 종류는 칩에 보이므로 제목은 뺀다. */
-internal fun craftSections(sections: List<RuneWordOptionSection>, selectedIndex: Int): List<RuneWordOptionSection> =
-    (if (sections.size > 1) listOf(sections[selectedIndex]) else sections).map { it.copy(title = null) }
+internal fun craftSections(
+    sections: List<RuneWordOptionSection>,
+    selectedIndex: Int
+): List<RuneWordOptionSection> {
+    val selected = if (sections.size > 1) listOf(sections[selectedIndex]) else sections
+    return selected.map { it.copy(title = null) }
+}

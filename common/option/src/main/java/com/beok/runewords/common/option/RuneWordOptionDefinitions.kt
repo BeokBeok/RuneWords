@@ -29,8 +29,18 @@ private val ancientPledge = listOf(
 private val authority = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(10), Fixed(15), SkillName(Skill.MIASMA_CHAIN)),
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(2), Fixed(10), SkillName(Skill.PSYCHIC_WARD)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(10),
+                Fixed(15),
+                SkillName(Skill.MIASMA_CHAIN)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(2),
+                Fixed(10),
+                SkillName(Skill.PSYCHIC_WARD)
+            ),
             option(OptionType.CLASS_SKILL_LEVELS, Fixed(2), ClassName(CharacterClass.WARLOCK)),
             option(OptionType.FASTER_HIT_RECOVERY, Fixed(20)),
             option(OptionType.ENHANCED_DAMAGE, Range(40, 60)),
@@ -79,8 +89,18 @@ private val black = listOf(
 private val bone = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(15), Fixed(10), SkillName(Skill.BONE_ARMOR)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(15), Fixed(10), SkillName(Skill.BONE_SPEAR)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(15),
+                Fixed(10),
+                SkillName(Skill.BONE_ARMOR)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(15),
+                Fixed(10),
+                SkillName(Skill.BONE_SPEAR)
+            ),
             option(OptionType.CLASS_SKILL_LEVELS, Fixed(2), ClassName(CharacterClass.NECROMANCER)),
             option(OptionType.MANA, Range(100, 150)),
             option(OptionType.ALL_RESISTANCES, Fixed(30)),
@@ -110,8 +130,18 @@ private val bramble = listOf(
 private val brand = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(35), Fixed(14), SkillName(Skill.AMPLIFY_DAMAGE)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(100), Fixed(18), SkillName(Skill.BONE_SPEAR)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(35),
+                Fixed(14),
+                SkillName(Skill.AMPLIFY_DAMAGE)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(100),
+                Fixed(18),
+                SkillName(Skill.BONE_SPEAR)
+            ),
             option(OptionType.ENHANCED_DAMAGE, Range(260, 340)),
             option(OptionType.IGNORE_TARGET_DEFENSE),
             option(OptionType.ATTACK_RATING_BONUS, Fixed(20)),
@@ -127,7 +157,12 @@ private val brand = listOf(
 private val breathOfTheDying = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_YOU_KILL, Fixed(50), Fixed(20), SkillName(Skill.POISON_NOVA)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_YOU_KILL,
+                Fixed(50),
+                Fixed(20),
+                SkillName(Skill.POISON_NOVA)
+            ),
             option(OptionType.INDESTRUCTIBLE),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(60)),
             option(OptionType.ENHANCED_DAMAGE, Range(350, 400)),
@@ -198,8 +233,18 @@ private val chainsOfHonor = listOf(
 private val chaos = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(9), Fixed(11), SkillName(Skill.FROZEN_ORB)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(11), Fixed(9), SkillName(Skill.CHARGED_BOLT)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(9),
+                Fixed(11),
+                SkillName(Skill.FROZEN_ORB)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(11),
+                Fixed(9),
+                SkillName(Skill.CHARGED_BOLT)
+            ),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(35)),
             option(OptionType.ENHANCED_DAMAGE, Range(290, 340)),
             option(OptionType.ADDS_MAGIC_DAMAGE, DamageRange(216, 471)),
@@ -228,8 +273,18 @@ private val coven = listOf(
 private val crescent = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(10), Fixed(17), SkillName(Skill.CHAIN_LIGHTNING)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(7), Fixed(13), SkillName(Skill.STATIC_FIELD)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(10),
+                Fixed(17),
+                SkillName(Skill.CHAIN_LIGHTNING)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(7),
+                Fixed(13),
+                SkillName(Skill.STATIC_FIELD)
+            ),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(20)),
             option(OptionType.ENHANCED_DAMAGE, Range(180, 220)),
             option(OptionType.IGNORE_TARGET_DEFENSE),
@@ -237,7 +292,12 @@ private val crescent = listOf(
             option(OptionType.OPEN_WOUNDS, Fixed(25)),
             option(OptionType.MAGIC_ABSORB, Range(9, 11)),
             option(OptionType.MANA_AFTER_EACH_KILL, Fixed(2)),
-            option(OptionType.SKILL_CHARGES, Fixed(18), Fixed(30), SkillName(Skill.SUMMON_SPIRIT_WOLF))
+            option(
+                OptionType.SKILL_CHARGES,
+                Fixed(18),
+                Fixed(30),
+                SkillName(Skill.SUMMON_SPIRIT_WOLF)
+            )
         )
     )
 )
@@ -259,8 +319,18 @@ private val cure = listOf(
 private val death = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_YOU_DIE, Fixed(100), Fixed(44), SkillName(Skill.CHAIN_LIGHTNING)),
-            option(OptionType.CHANCE_TO_CAST_ON_ATTACK, Fixed(25), Fixed(18), SkillName(Skill.GLACIAL_SPIKE)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_YOU_DIE,
+                Fixed(100),
+                Fixed(44),
+                SkillName(Skill.CHAIN_LIGHTNING)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_ATTACK,
+                Fixed(25),
+                Fixed(18),
+                SkillName(Skill.GLACIAL_SPIKE)
+            ),
             option(OptionType.INDESTRUCTIBLE),
             option(OptionType.ENHANCED_DAMAGE, Range(300, 385)),
             option(OptionType.ATTACK_RATING_BONUS, Fixed(20)),
@@ -279,10 +349,30 @@ private val death = listOf(
 private val delirium = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(1), Fixed(50), SkillName(Skill.DELIRIUM)),
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(6), Fixed(14), SkillName(Skill.MIND_BLAST)),
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(14), Fixed(13), SkillName(Skill.TERROR)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(11), Fixed(18), SkillName(Skill.CONFUSE)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(1),
+                Fixed(50),
+                SkillName(Skill.DELIRIUM)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(6),
+                Fixed(14),
+                SkillName(Skill.MIND_BLAST)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(14),
+                Fixed(13),
+                SkillName(Skill.TERROR)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(11),
+                Fixed(18),
+                SkillName(Skill.CONFUSE)
+            ),
             option(OptionType.ALL_SKILLS, Fixed(2)),
             option(OptionType.DEFENSE, Fixed(261)),
             option(OptionType.VITALITY, Fixed(10)),
@@ -296,10 +386,30 @@ private val delirium = listOf(
 private val destruction = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(23), Fixed(12), SkillName(Skill.VOLCANO)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(5), Fixed(23), SkillName(Skill.MOLTEN_BOULDER)),
-            option(OptionType.CHANCE_TO_CAST_WHEN_YOU_DIE, Fixed(100), Fixed(45), SkillName(Skill.METEOR)),
-            option(OptionType.CHANCE_TO_CAST_ON_ATTACK, Fixed(15), Fixed(22), SkillName(Skill.NOVA)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(23),
+                Fixed(12),
+                SkillName(Skill.VOLCANO)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(5),
+                Fixed(23),
+                SkillName(Skill.MOLTEN_BOULDER)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_YOU_DIE,
+                Fixed(100),
+                Fixed(45),
+                SkillName(Skill.METEOR)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_ATTACK,
+                Fixed(15),
+                Fixed(22),
+                SkillName(Skill.NOVA)
+            ),
             option(OptionType.ENHANCED_DAMAGE, Fixed(350)),
             option(OptionType.IGNORE_TARGET_DEFENSE),
             option(OptionType.ADDS_MAGIC_DAMAGE, DamageRange(100, 180)),
@@ -315,7 +425,12 @@ private val destruction = listOf(
 private val doom = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(5), Fixed(18), SkillName(Skill.VOLCANO)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(5),
+                Fixed(18),
+                SkillName(Skill.VOLCANO)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Fixed(12), SkillName(Skill.HOLY_FREEZE)),
             option(OptionType.ALL_SKILLS, Fixed(2)),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(45)),
@@ -334,8 +449,18 @@ private val dragon = listOf(
     RuneWordOptionSection(
         title = OptionSectionTitle.SHIELD,
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(20), Fixed(18), SkillName(Skill.VENOM)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(12), Fixed(15), SkillName(Skill.HYDRA)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(20),
+                Fixed(18),
+                SkillName(Skill.VENOM)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(12),
+                Fixed(15),
+                SkillName(Skill.HYDRA)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Fixed(14), SkillName(Skill.HOLY_FIRE)),
             option(OptionType.DEFENSE, Fixed(360)),
             option(OptionType.MISSILE_DEFENSE, Fixed(230)),
@@ -349,8 +474,18 @@ private val dragon = listOf(
     RuneWordOptionSection(
         title = OptionSectionTitle.BODY_ARMOR,
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(20), Fixed(18), SkillName(Skill.VENOM)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(12), Fixed(15), SkillName(Skill.HYDRA)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(20),
+                Fixed(18),
+                SkillName(Skill.VENOM)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(12),
+                Fixed(15),
+                SkillName(Skill.HYDRA)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Fixed(14), SkillName(Skill.HOLY_FIRE)),
             option(OptionType.DEFENSE, Fixed(360)),
             option(OptionType.MISSILE_DEFENSE, Fixed(230)),
@@ -367,7 +502,12 @@ private val dream = listOf(
     RuneWordOptionSection(
         title = OptionSectionTitle.HELM,
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(10), Fixed(15), SkillName(Skill.CONFUSE)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(10),
+                Fixed(15),
+                SkillName(Skill.CONFUSE)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Fixed(15), SkillName(Skill.HOLY_SHOCK)),
             option(OptionType.FASTER_HIT_RECOVERY, Range(20, 30)),
             option(OptionType.ENHANCED_DEFENSE, Fixed(30)),
@@ -382,7 +522,12 @@ private val dream = listOf(
     RuneWordOptionSection(
         title = OptionSectionTitle.SHIELD,
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(10), Fixed(15), SkillName(Skill.CONFUSE)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(10),
+                Fixed(15),
+                SkillName(Skill.CONFUSE)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Fixed(15), SkillName(Skill.HOLY_SHOCK)),
             option(OptionType.FASTER_HIT_RECOVERY, Range(20, 30)),
             option(OptionType.ENHANCED_DEFENSE, Fixed(30)),
@@ -451,8 +596,18 @@ private val enigma = listOf(
 private val enlightenment = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(5), Fixed(15), SkillName(Skill.BLAZE)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(5), Fixed(15), SkillName(Skill.FIRE_BALL)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(5),
+                Fixed(15),
+                SkillName(Skill.BLAZE)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(5),
+                Fixed(15),
+                SkillName(Skill.FIRE_BALL)
+            ),
             option(OptionType.CLASS_SKILL_LEVELS, Fixed(2), ClassName(CharacterClass.SORCERESS)),
             option(OptionType.SKILL_BONUS, Fixed(1), SkillName(Skill.WARMTH)),
             option(OptionType.ENHANCED_DEFENSE, Fixed(30)),
@@ -486,7 +641,12 @@ private val eternity = listOf(
 private val exile = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(15), Fixed(5), SkillName(Skill.LIFE_TAP)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(15),
+                Fixed(5),
+                SkillName(Skill.LIFE_TAP)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Range(13, 16), SkillName(Skill.DEFIANCE)),
             option(
                 OptionType.CLASS_ONLY_SKILL,
@@ -561,7 +721,12 @@ private val fortitude = listOf(
     RuneWordOptionSection(
         title = OptionSectionTitle.BODY_ARMOR,
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(20), Fixed(15), SkillName(Skill.CHILLING_ARMOR)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(20),
+                Fixed(15),
+                SkillName(Skill.CHILLING_ARMOR)
+            ),
             option(OptionType.FASTER_CAST_RATE, Fixed(25)),
             option(OptionType.ENHANCED_DAMAGE, Fixed(300)),
             option(OptionType.ENHANCED_DEFENSE, Fixed(200)),
@@ -578,7 +743,12 @@ private val fortitude = listOf(
     RuneWordOptionSection(
         title = OptionSectionTitle.WEAPON,
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(20), Fixed(15), SkillName(Skill.CHILLING_ARMOR)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(20),
+                Fixed(15),
+                SkillName(Skill.CHILLING_ARMOR)
+            ),
             option(OptionType.FASTER_CAST_RATE, Fixed(25)),
             option(OptionType.ENHANCED_DAMAGE, Fixed(300)),
             option(OptionType.MINIMUM_DAMAGE, Fixed(9)),
@@ -606,7 +776,12 @@ private val fury = listOf(
             option(OptionType.TARGET_DEFENSE, Fixed(25)),
             option(OptionType.ATTACK_RATING_BONUS, Fixed(20)),
             option(OptionType.LIFE_STOLEN_PER_HIT, Fixed(6)),
-            option(OptionType.CLASS_ONLY_SKILL, Fixed(5), SkillName(Skill.FRENZY), ClassName(CharacterClass.BARBARIAN))
+            option(
+                OptionType.CLASS_ONLY_SKILL,
+                Fixed(5),
+                SkillName(Skill.FRENZY),
+                ClassName(CharacterClass.BARBARIAN)
+            )
         )
     )
 )
@@ -614,7 +789,12 @@ private val fury = listOf(
 private val gloom = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(15), Fixed(3), SkillName(Skill.DIM_VISION)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(15),
+                Fixed(3),
+                SkillName(Skill.DIM_VISION)
+            ),
             option(OptionType.FASTER_HIT_RECOVERY, Fixed(10)),
             option(OptionType.ENHANCED_DEFENSE, Range(200, 260)),
             option(OptionType.STRENGTH, Fixed(10)),
@@ -629,7 +809,12 @@ private val gloom = listOf(
 private val grief = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(35), Fixed(15), SkillName(Skill.VENOM)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(35),
+                Fixed(15),
+                SkillName(Skill.VENOM)
+            ),
             option(OptionType.INCREASED_ATTACK_SPEED, Range(30, 40)),
             option(OptionType.DAMAGE, Range(340, 400)),
             option(OptionType.IGNORE_TARGET_DEFENSE),
@@ -661,8 +846,18 @@ private val ground = listOf(
 private val handOfJustice = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_YOU_LEVEL_UP, Fixed(100), Fixed(36), SkillName(Skill.BLAZE)),
-            option(OptionType.CHANCE_TO_CAST_WHEN_YOU_DIE, Fixed(100), Fixed(48), SkillName(Skill.METEOR)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_YOU_LEVEL_UP,
+                Fixed(100),
+                Fixed(36),
+                SkillName(Skill.BLAZE)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_YOU_DIE,
+                Fixed(100),
+                Fixed(48),
+                SkillName(Skill.METEOR)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Fixed(16), SkillName(Skill.HOLY_FIRE)),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(33)),
             option(OptionType.ENHANCED_DAMAGE, Range(280, 330)),
@@ -773,7 +968,12 @@ private val hustle = listOf(
     RuneWordOptionSection(
         title = OptionSectionTitle.WEAPON,
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(5), Fixed(1), SkillName(Skill.BURST_OF_SPEED)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(5),
+                Fixed(1),
+                SkillName(Skill.BURST_OF_SPEED)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Fixed(1), SkillName(Skill.FANATICISM)),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(30)),
             option(OptionType.ENHANCED_DAMAGE, Range(180, 200)),
@@ -799,8 +999,18 @@ private val hustle = listOf(
 private val ice = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_YOU_LEVEL_UP, Fixed(100), Fixed(40), SkillName(Skill.BLIZZARD)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(25), Fixed(22), SkillName(Skill.FROST_NOVA)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_YOU_LEVEL_UP,
+                Fixed(100),
+                Fixed(40),
+                SkillName(Skill.BLIZZARD)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(25),
+                Fixed(22),
+                SkillName(Skill.FROST_NOVA)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Fixed(18), SkillName(Skill.HOLY_FREEZE)),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(20)),
             option(OptionType.ENHANCED_DAMAGE, Range(140, 210)),
@@ -817,7 +1027,12 @@ private val ice = listOf(
 private val infinity = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_YOU_KILL, Fixed(50), Fixed(20), SkillName(Skill.CHAIN_LIGHTNING)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_YOU_KILL,
+                Fixed(50),
+                Fixed(20),
+                SkillName(Skill.CHAIN_LIGHTNING)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Fixed(12), SkillName(Skill.CONVICTION)),
             option(OptionType.FASTER_RUN_WALK, Fixed(35)),
             option(OptionType.ENHANCED_DAMAGE, Range(255, 325)),
@@ -885,9 +1100,24 @@ private val kingSlayer = listOf(
 private val lastWish = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(6), Fixed(11), SkillName(Skill.FADE)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(10), Fixed(18), SkillName(Skill.LIFE_TAP)),
-            option(OptionType.CHANCE_TO_CAST_ON_ATTACK, Fixed(20), Fixed(20), SkillName(Skill.CHARGED_BOLT)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(6),
+                Fixed(11),
+                SkillName(Skill.FADE)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(10),
+                Fixed(18),
+                SkillName(Skill.LIFE_TAP)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_ATTACK,
+                Fixed(20),
+                Fixed(20),
+                SkillName(Skill.CHARGED_BOLT)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Fixed(17), SkillName(Skill.MIGHT)),
             option(OptionType.ENHANCED_DAMAGE, Range(330, 375)),
             option(OptionType.IGNORE_TARGET_DEFENSE),
@@ -902,7 +1132,12 @@ private val lastWish = listOf(
 private val lawBringer = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(20), Fixed(15), SkillName(Skill.DECREPIFY)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(20),
+                Fixed(15),
+                SkillName(Skill.DECREPIFY)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Range(16, 18), SkillName(Skill.SANCTUARY)),
             option(OptionType.TARGET_DEFENSE, Fixed(50)),
             option(OptionType.ADDS_FIRE_DAMAGE, DamageRange(150, 210)),
@@ -933,7 +1168,12 @@ private val leaf = listOf(
                 SkillName(Skill.INFERNO),
                 ClassName(CharacterClass.SORCERESS)
             ),
-            option(OptionType.CLASS_ONLY_SKILL, Fixed(3), SkillName(Skill.WARMTH), ClassName(CharacterClass.SORCERESS)),
+            option(
+                OptionType.CLASS_ONLY_SKILL,
+                Fixed(3),
+                SkillName(Skill.WARMTH),
+                ClassName(CharacterClass.SORCERESS)
+            ),
             option(OptionType.MANA_AFTER_EACH_KILL, Fixed(2)),
             option(OptionType.DEFENSE, PerLevel(2)),
             option(OptionType.COLD_RESIST, Fixed(33))
@@ -1001,7 +1241,12 @@ private val melody = listOf(
                 SkillName(Skill.CRITICAL_STRIKE),
                 ClassName(CharacterClass.AMAZON)
             ),
-            option(OptionType.CLASS_ONLY_SKILL, Fixed(3), SkillName(Skill.DODGE), ClassName(CharacterClass.AMAZON)),
+            option(
+                OptionType.CLASS_ONLY_SKILL,
+                Fixed(3),
+                SkillName(Skill.DODGE),
+                ClassName(CharacterClass.AMAZON)
+            ),
             option(
                 OptionType.CLASS_ONLY_SKILL,
                 Fixed(3),
@@ -1121,8 +1366,18 @@ private val mosaic = listOf(
 private val myth = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(3), Fixed(1), SkillName(Skill.HOWL)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(10), Fixed(1), SkillName(Skill.TAUNT)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(3),
+                Fixed(1),
+                SkillName(Skill.HOWL)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(10),
+                Fixed(1),
+                SkillName(Skill.TAUNT)
+            ),
             option(OptionType.CLASS_SKILL_LEVELS, Fixed(2), ClassName(CharacterClass.BARBARIAN)),
             option(OptionType.MISSILE_DEFENSE, Fixed(30)),
             option(OptionType.REPLENISH_LIFE, Fixed(10)),
@@ -1138,7 +1393,12 @@ private val nadir = listOf(
             option(OptionType.ENHANCED_DEFENSE, Fixed(50)),
             option(OptionType.DEFENSE, Fixed(10)),
             option(OptionType.MISSILE_DEFENSE, Fixed(30)),
-            option(OptionType.SKILL_CHARGES, Fixed(13), Fixed(9), SkillName(Skill.CLOAK_OF_SHADOWS)),
+            option(
+                OptionType.SKILL_CHARGES,
+                Fixed(13),
+                Fixed(9),
+                SkillName(Skill.CLOAK_OF_SHADOWS)
+            ),
             option(OptionType.MANA_AFTER_EACH_KILL, Fixed(2)),
             option(OptionType.STRENGTH, Fixed(5)),
             option(OptionType.LESS_GOLD, Fixed(33)),
@@ -1150,7 +1410,12 @@ private val nadir = listOf(
 private val oath = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(30), Fixed(20), SkillName(Skill.BONE_SPIRIT)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(30),
+                Fixed(20),
+                SkillName(Skill.BONE_SPIRIT)
+            ),
             option(OptionType.INDESTRUCTIBLE),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(50)),
             option(OptionType.ENHANCED_DAMAGE, Range(210, 340)),
@@ -1159,7 +1424,12 @@ private val oath = listOf(
             option(OptionType.PREVENT_MONSTER_HEAL),
             option(OptionType.ENERGY, Fixed(10)),
             option(OptionType.MAGIC_ABSORB, Range(10, 15)),
-            option(OptionType.SKILL_CHARGES, Fixed(16), Fixed(20), SkillName(Skill.HEART_OF_WOLVERINE)),
+            option(
+                OptionType.SKILL_CHARGES,
+                Fixed(16),
+                Fixed(20),
+                SkillName(Skill.HEART_OF_WOLVERINE)
+            ),
             option(OptionType.SKILL_CHARGES, Fixed(17), Fixed(14), SkillName(Skill.IRON_GOLEM))
         )
     )
@@ -1168,7 +1438,12 @@ private val oath = listOf(
 private val obedience = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_YOU_KILL, Fixed(30), Fixed(21), SkillName(Skill.ENCHANT)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_YOU_KILL,
+                Fixed(30),
+                Fixed(21),
+                SkillName(Skill.ENCHANT)
+            ),
             option(OptionType.FASTER_HIT_RECOVERY, Fixed(40)),
             option(OptionType.ENHANCED_DAMAGE, Fixed(370)),
             option(OptionType.TARGET_DEFENSE, Fixed(25)),
@@ -1188,7 +1463,12 @@ private val obsession = listOf(
     RuneWordOptionSection(
         options = listOf(
             option(OptionType.INDESTRUCTIBLE),
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(24), Fixed(10), SkillName(Skill.WEAKEN)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(24),
+                Fixed(10),
+                SkillName(Skill.WEAKEN)
+            ),
             option(OptionType.ALL_SKILLS, Fixed(4)),
             option(OptionType.FASTER_CAST_RATE, Fixed(65)),
             option(OptionType.FASTER_HIT_RECOVERY, Fixed(60)),
@@ -1218,7 +1498,12 @@ private val passion = listOf(
             option(OptionType.HIT_BLINDS_TARGET_AMOUNT, Fixed(10)),
             option(OptionType.HIT_CAUSES_MONSTER_TO_FLEE, Fixed(25)),
             option(OptionType.EXTRA_GOLD, Fixed(75)),
-            option(OptionType.SKILL_CHARGES, Fixed(3), Fixed(12), SkillName(Skill.HEART_OF_WOLVERINE))
+            option(
+                OptionType.SKILL_CHARGES,
+                Fixed(3),
+                Fixed(12),
+                SkillName(Skill.HEART_OF_WOLVERINE)
+            )
         )
     )
 )
@@ -1243,8 +1528,18 @@ private val pattern = listOf(
 private val peace = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(4), Fixed(5), SkillName(Skill.SLOW_MISSILES)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(2), Fixed(15), SkillName(Skill.VALKYRIE)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(4),
+                Fixed(5),
+                SkillName(Skill.SLOW_MISSILES)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(2),
+                Fixed(15),
+                SkillName(Skill.VALKYRIE)
+            ),
             option(OptionType.CLASS_SKILL_LEVELS, Fixed(2), ClassName(CharacterClass.AMAZON)),
             option(OptionType.FASTER_HIT_RECOVERY, Fixed(20)),
             option(OptionType.SKILL_BONUS, Fixed(2), SkillName(Skill.CRITICAL_STRIKE)),
@@ -1258,8 +1553,18 @@ private val phoenix = listOf(
     RuneWordOptionSection(
         title = OptionSectionTitle.SHIELD,
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_YOU_LEVEL_UP, Fixed(100), Fixed(40), SkillName(Skill.BLAZE)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(40), Fixed(22), SkillName(Skill.FIRESTORM)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_YOU_LEVEL_UP,
+                Fixed(100),
+                Fixed(40),
+                SkillName(Skill.BLAZE)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(40),
+                Fixed(22),
+                SkillName(Skill.FIRESTORM)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Range(10, 15), SkillName(Skill.REDEMPTION)),
             option(OptionType.ENHANCED_DAMAGE, Range(350, 400)),
             option(OptionType.ENEMY_FIRE_RESISTANCE, Fixed(28)),
@@ -1273,8 +1578,18 @@ private val phoenix = listOf(
     RuneWordOptionSection(
         title = OptionSectionTitle.WEAPON,
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_YOU_LEVEL_UP, Fixed(100), Fixed(40), SkillName(Skill.BLAZE)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(40), Fixed(22), SkillName(Skill.FIRESTORM)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_YOU_LEVEL_UP,
+                Fixed(100),
+                Fixed(40),
+                SkillName(Skill.BLAZE)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(40),
+                Fixed(22),
+                SkillName(Skill.FIRESTORM)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Range(10, 15), SkillName(Skill.REDEMPTION)),
             option(OptionType.ENHANCED_DAMAGE, Range(350, 400)),
             option(OptionType.IGNORE_TARGET_DEFENSE),
@@ -1290,8 +1605,18 @@ private val phoenix = listOf(
 private val plague = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(20), Fixed(12), SkillName(Skill.LOWER_RESIST)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(25), Fixed(15), SkillName(Skill.POISON_NOVA)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(20),
+                Fixed(12),
+                SkillName(Skill.LOWER_RESIST)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(25),
+                Fixed(15),
+                SkillName(Skill.POISON_NOVA)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Range(13, 17), SkillName(Skill.CLEANSING)),
             option(OptionType.ALL_SKILLS, Range(1, 2)),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(20)),
@@ -1307,7 +1632,12 @@ private val plague = listOf(
 private val pride = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(25), Fixed(17), SkillName(Skill.FIRE_WALL)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(25),
+                Fixed(17),
+                SkillName(Skill.FIRE_WALL)
+            ),
             option(OptionType.AURA_WHEN_EQUIPPED, Range(16, 20), SkillName(Skill.CONCENTRATION)),
             option(OptionType.ATTACK_RATING_BONUS, Range(260, 300)),
             option(OptionType.DAMAGE_TO_DEMONS, PerLevel(1)),
@@ -1325,7 +1655,12 @@ private val pride = listOf(
 private val principle = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(100), Fixed(5), SkillName(Skill.HOLY_BOLT)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(100),
+                Fixed(5),
+                SkillName(Skill.HOLY_BOLT)
+            ),
             option(OptionType.CLASS_SKILL_LEVELS, Fixed(2), ClassName(CharacterClass.PALADIN)),
             option(OptionType.DAMAGE_TO_UNDEAD, Fixed(50)),
             option(OptionType.LIFE, Range(100, 150)),
@@ -1370,8 +1705,18 @@ private val radiance = listOf(
 private val rain = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(5), Fixed(15), SkillName(Skill.CYCLONE_ARMOR)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(5), Fixed(15), SkillName(Skill.TWISTER)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(5),
+                Fixed(15),
+                SkillName(Skill.CYCLONE_ARMOR)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(5),
+                Fixed(15),
+                SkillName(Skill.TWISTER)
+            ),
             option(OptionType.CLASS_SKILL_LEVELS, Fixed(2), ClassName(CharacterClass.DRUID)),
             option(OptionType.MANA, Range(100, 150)),
             option(OptionType.LIGHTNING_RESIST, Fixed(30)),
@@ -1398,8 +1743,18 @@ private val rhyme = listOf(
 private val rift = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(20), Fixed(16), SkillName(Skill.TORNADO)),
-            option(OptionType.CHANCE_TO_CAST_ON_ATTACK, Fixed(16), Fixed(21), SkillName(Skill.FROZEN_ORB)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(20),
+                Fixed(16),
+                SkillName(Skill.TORNADO)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_ATTACK,
+                Fixed(16),
+                Fixed(21),
+                SkillName(Skill.FROZEN_ORB)
+            ),
             option(OptionType.ATTACK_RATING_BONUS, Fixed(20)),
             option(OptionType.ADDS_MAGIC_DAMAGE, DamageRange(160, 250)),
             option(OptionType.ADDS_FIRE_DAMAGE, DamageRange(60, 180)),
@@ -1603,8 +1958,18 @@ private val temper = listOf(
 private val treachery = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(5), Fixed(15), SkillName(Skill.FADE)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(25), Fixed(15), SkillName(Skill.VENOM)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(5),
+                Fixed(15),
+                SkillName(Skill.FADE)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(25),
+                Fixed(15),
+                SkillName(Skill.VENOM)
+            ),
             option(OptionType.CLASS_SKILL_LEVELS, Fixed(2), ClassName(CharacterClass.ASSASSIN)),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(45)),
             option(OptionType.FASTER_HIT_RECOVERY, Fixed(20)),
@@ -1617,7 +1982,12 @@ private val treachery = listOf(
 private val unbendingWill = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(18), Fixed(18), SkillName(Skill.TAUNT)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(18),
+                Fixed(18),
+                SkillName(Skill.TAUNT)
+            ),
             option(
                 OptionType.CLASS_ONLY_SKILL,
                 Fixed(3),
@@ -1648,7 +2018,12 @@ private val venom = listOf(
             option(OptionType.PREVENT_MONSTER_HEAL),
             option(OptionType.IGNORE_TARGET_DEFENSE),
             option(OptionType.MANA_STOLEN_PER_HIT, Fixed(7)),
-            option(OptionType.SKILL_CHARGES, Fixed(15), Fixed(27), SkillName(Skill.POISON_EXPLOSION)),
+            option(
+                OptionType.SKILL_CHARGES,
+                Fixed(15),
+                Fixed(27),
+                SkillName(Skill.POISON_EXPLOSION)
+            ),
             option(OptionType.SKILL_CHARGES, Fixed(13), Fixed(11), SkillName(Skill.POISON_NOVA)),
             option(OptionType.POISON_DAMAGE, Fixed(273), Fixed(6))
         )
@@ -1658,7 +2033,12 @@ private val venom = listOf(
 private val vigilance = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(5), Fixed(10), SkillName(Skill.RING_OF_FIRE)),
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(5),
+                Fixed(10),
+                SkillName(Skill.RING_OF_FIRE)
+            ),
             option(OptionType.FASTER_RUN_WALK, Fixed(10)),
             option(OptionType.FASTER_BLOCK_RATE, Fixed(30)),
             option(OptionType.ADDS_MAGIC_DAMAGE, DamageRange(3, 5)),
@@ -1687,8 +2067,18 @@ private val vigilance = listOf(
 private val voiceOfReason = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(15), Fixed(13), SkillName(Skill.FROZEN_ORB)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(18), Fixed(20), SkillName(Skill.ICE_BLAST)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(15),
+                Fixed(13),
+                SkillName(Skill.FROZEN_ORB)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(18),
+                Fixed(20),
+                SkillName(Skill.ICE_BLAST)
+            ),
             option(OptionType.ATTACK_RATING, Fixed(50)),
             option(OptionType.DAMAGE_TO_DEMONS, Range(220, 350)),
             option(OptionType.DAMAGE_TO_UNDEAD, Range(355, 375)),
@@ -1769,7 +2159,12 @@ private val white = listOf(
 private val wind = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(10), Fixed(9), SkillName(Skill.TORNADO)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(10),
+                Fixed(9),
+                SkillName(Skill.TORNADO)
+            ),
             option(OptionType.FASTER_RUN_WALK, Fixed(20)),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(40)),
             option(OptionType.FASTER_HIT_RECOVERY, Fixed(15)),
@@ -1802,8 +2197,18 @@ private val wisdom = listOf(
 private val wrath = listOf(
     RuneWordOptionSection(
         options = listOf(
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(30), Fixed(1), SkillName(Skill.DECREPIFY)),
-            option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(5), Fixed(10), SkillName(Skill.LIFE_TAP)),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(30),
+                Fixed(1),
+                SkillName(Skill.DECREPIFY)
+            ),
+            option(
+                OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                Fixed(5),
+                Fixed(10),
+                SkillName(Skill.LIFE_TAP)
+            ),
             option(OptionType.DAMAGE_TO_DEMONS, Fixed(375)),
             option(OptionType.ATTACK_RATING_AGAINST_DEMONS, Fixed(100)),
             option(OptionType.DAMAGE_TO_UNDEAD, Range(250, 300)),
@@ -1827,7 +2232,12 @@ private val zephyr = listOf(
             option(OptionType.DEFENSE, Fixed(25)),
             option(OptionType.FASTER_RUN_WALK, Fixed(25)),
             option(OptionType.INCREASED_ATTACK_SPEED, Fixed(25)),
-            option(OptionType.CHANCE_TO_CAST_WHEN_STRUCK, Fixed(7), Fixed(1), SkillName(Skill.TWISTER))
+            option(
+                OptionType.CHANCE_TO_CAST_WHEN_STRUCK,
+                Fixed(7),
+                Fixed(1),
+                SkillName(Skill.TWISTER)
+            )
         )
     )
 )

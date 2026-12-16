@@ -7,7 +7,8 @@ internal interface RuneWordsRepository {
 
     fun searchByRune(rune: String): Flow<List<RuneWords>>
 
-    class Fake(private val runeWords: (rune: String) -> Flow<List<RuneWords>>) : RuneWordsRepository {
+    class Fake(private val runeWords: (rune: String) -> Flow<List<RuneWords>>) :
+        RuneWordsRepository {
 
         override fun searchByRune(rune: String): Flow<List<RuneWords>> = runeWords(rune)
     }

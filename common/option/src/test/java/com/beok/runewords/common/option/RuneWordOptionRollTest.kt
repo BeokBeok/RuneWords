@@ -18,11 +18,16 @@ class RuneWordOptionRollTest {
                 original.zip(rolled).forEach { (before, after) ->
                     when (before) {
                         is OptionArg.Range -> {
-                            val value = ((after as OptionArg.Rolled).value as OptionArg.Fixed).value.toInt()
-                            assertTrue(value in before.min.toInt()..before.max.toInt(), "$name: $value")
+                            val rolledValue = (after as OptionArg.Rolled).value
+                            val value = (rolledValue as OptionArg.Fixed).value.toInt()
+                            assertTrue(
+                                value in before.min.toInt()..before.max.toInt(),
+                                "$name: $value"
+                            )
                         }
                         is OptionArg.PerLevelRange -> {
-                            val factor = ((after as OptionArg.Rolled).value as OptionArg.PerLevel).factor.toDouble()
+                            val rolledValue = (after as OptionArg.Rolled).value
+                            val factor = (rolledValue as OptionArg.PerLevel).factor.toDouble()
                             val range = before.minFactor.toDouble()..before.maxFactor.toDouble()
                             assertTrue(factor in range, "$name: $factor")
                         }
@@ -36,12 +41,17 @@ class RuneWordOptionRollTest {
     @Test
     fun `굴린 수치는_강조하고 원래 범위를 뒤에 붙인다`() {
         val sections = listOf(
-            RuneWordOptionSection(options = listOf(option(OptionType.ENHANCED_DAMAGE, OptionArg.Range(300, 300))))
+            RuneWordOptionSection(
+                options = listOf(option(OptionType.ENHANCED_DAMAGE, OptionArg.Range(300, 300)))
+            )
         )
 
         val formatter = RuneWordOptionFormatter(XmlStringResources.KO::getString)
         val actual = formatter.format(sections.roll()).single().lines.single()
 
-        assertEquals(expected = FormattedOptionLine(text = "피해 +300% 증가 (300~300)", isVariable = true), actual = actual)
+        assertEquals(
+            expected = FormattedOptionLine(text = "피해 +300% 증가 (300~300)", isVariable = true),
+            actual = actual
+        )
     }
 }

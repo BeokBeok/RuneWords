@@ -30,7 +30,11 @@ internal class OptionFilterSheetTest {
     fun setUp() {
         val filter = OptionFilter(
             optionsByRuneWord = mapOf(
-                "spirit" to listOf(RuneWordOption(OptionType.LIFE), RuneWordOption(OptionType.ENHANCED_DAMAGE)),
+                "spirit" to
+                    listOf(
+                        RuneWordOption(OptionType.LIFE),
+                        RuneWordOption(OptionType.ENHANCED_DAMAGE)
+                    ),
                 "insight" to listOf(RuneWordOption(OptionType.LIFE)),
                 "enigma" to listOf(RuneWordOption(OptionType.FASTER_RUN_WALK))
             ),
@@ -50,7 +54,9 @@ internal class OptionFilterSheetTest {
     fun `칩을 고르고 적용하면_고른 key와 결과 수를 전달한다`() {
         chip(OptionType.LIFE, count = 2).performClick()
 
-        composeRule.onNodeWithText(context.getString(R.string.option_filter_apply, 2)).performClick()
+        composeRule.onNodeWithText(
+            context.getString(R.string.option_filter_apply, 2)
+        ).performClick()
 
         assertEquals(listOf(setOf(OptionType.LIFE.name) to 2), applied)
     }
@@ -69,8 +75,12 @@ internal class OptionFilterSheetTest {
 
         composeRule.onNodeWithText(context.getString(R.string.option_filter_reset)).performClick()
 
-        composeRule.onNodeWithText(context.getString(R.string.option_filter_hint_empty)).assertExists()
-        composeRule.onNodeWithText(context.getString(R.string.option_filter_apply, 3)).assertExists()
+        composeRule.onNodeWithText(
+            context.getString(R.string.option_filter_hint_empty)
+        ).assertExists()
+        composeRule.onNodeWithText(
+            context.getString(R.string.option_filter_apply, 3)
+        ).assertExists()
     }
 
     private fun chip(type: OptionType, count: Int) =

@@ -62,7 +62,9 @@ internal class RuneWordsDetailRepositoryImpl @Inject constructor(
         remoteDataSource.fetchInfo(runeName)
             .toDomain()
             .also { remote ->
-                check(remote.name.removeSuffix(suffix = "_") == runeName.removeSuffix(suffix = "_")) {
+                check(
+                    remote.name.removeSuffix(suffix = "_") == runeName.removeSuffix(suffix = "_")
+                ) {
                     "문서를 찾을 수 없습니다: $runeName"
                 }
             }

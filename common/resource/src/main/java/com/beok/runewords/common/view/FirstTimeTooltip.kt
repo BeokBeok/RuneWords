@@ -37,7 +37,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun rememberFirstTimeTooltipState(preferencesName: String, seenKey: String): TooltipState {
     val context = LocalContext.current
-    val preferences = remember { context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE) }
+    val preferences =
+        remember { context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE) }
     val tooltipState = rememberTooltipState(isPersistent = true)
     LaunchedEffect(Unit) {
         if (preferences.getBoolean(seenKey, false)) return@LaunchedEffect

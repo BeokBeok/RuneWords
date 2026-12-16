@@ -145,7 +145,10 @@ internal class RuneWordsDetailRepositoryImplTest {
         }
 
         assertEquals(expected = "void_", actual = emitted.first().name)
-        assertEquals(expected = listOf("void_"), actual = localDataSource.tables.value.map { it.name })
+        assertEquals(
+            expected = listOf("void_"),
+            actual = localDataSource.tables.value.map { it.name }
+        )
         // 최초 요청 1회 + 캐시 발행 후 동기화 1회. 그 뒤로는 같은 값이라 저장하지 않으므로 반복되지 않는다.
         assertEquals(expected = 2, actual = remoteCallCount)
     }

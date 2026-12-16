@@ -27,7 +27,12 @@ internal class OptionFilterTest {
         optionsByRuneWord = mapOf(
             "a" to listOf(
                 option(OptionType.ENHANCED_DAMAGE, Fixed(100)),
-                option(OptionType.CHANCE_TO_CAST_ON_STRIKING, Fixed(5), Fixed(10), SkillName(Skill.VOLCANO)),
+                option(
+                    OptionType.CHANCE_TO_CAST_ON_STRIKING,
+                    Fixed(5),
+                    Fixed(10),
+                    SkillName(Skill.VOLCANO)
+                ),
                 option(OptionType.DAMAGE_REDUCED, Fixed(7)),
                 option(OptionType.STRENGTH, Fixed(10)),
                 option(OptionType.FIRE_RESIST, Fixed(30))
@@ -62,7 +67,10 @@ internal class OptionFilterTest {
     @Test
     fun `이름이 같은 형식은_칩 하나로 합친다`() {
         val chip = filter.chips.single { it.label == "피해 감소" }
-        assertEquals(setOf(OptionType.DAMAGE_REDUCED, OptionType.DAMAGE_REDUCED_PERCENT), chip.types)
+        assertEquals(
+            setOf(OptionType.DAMAGE_REDUCED, OptionType.DAMAGE_REDUCED_PERCENT),
+            chip.types
+        )
         assertEquals(2, chip.runeWordCount)
         assertEquals("DAMAGE_REDUCED", chip.key)
     }
@@ -71,7 +79,10 @@ internal class OptionFilterTest {
     fun `여러 칩을 고르면_모두 맞는 룬워드만 남긴다`() {
         assertEquals(setOf("a", "b", "c"), filter.matchingRuneWords(emptySet()))
         assertEquals(setOf("b", "c"), filter.matchingRuneWords(setOf(specificSkillKey())))
-        assertEquals(setOf("a"), filter.matchingRuneWords(setOf("ENHANCED_DAMAGE", "DAMAGE_REDUCED")))
+        assertEquals(
+            setOf("a"),
+            filter.matchingRuneWords(setOf("ENHANCED_DAMAGE", "DAMAGE_REDUCED"))
+        )
     }
 
     @Test
@@ -82,7 +93,10 @@ internal class OptionFilterTest {
 
     @Test
     fun `이 룬에 없는 칩 key는_버린다`() {
-        assertEquals(setOf("ENHANCED_DAMAGE"), filter.validKeys(setOf("ENHANCED_DAMAGE", "VITALITY")))
+        assertEquals(
+            setOf("ENHANCED_DAMAGE"),
+            filter.validKeys(setOf("ENHANCED_DAMAGE", "VITALITY"))
+        )
     }
 
     private fun specificSkillKey(): String = filter.chips.single { it.label == "특정 기술" }.key

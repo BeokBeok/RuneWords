@@ -45,7 +45,10 @@ internal class RuneDAOTest {
         dao.insert(RuneTable(name = "zod", runewords = listOf(RuneWordsCache(name = "obsession"))))
         dao.insert(RuneTable(name = "zod", runewords = emptyList()))
 
-        assertEquals(listOf(RuneTable(name = "zod", runewords = emptyList())), dao.findRuneWordsBy("zod").first())
+        assertEquals(
+            listOf(RuneTable(name = "zod", runewords = emptyList())),
+            dao.findRuneWordsBy("zod").first()
+        )
     }
 
     @Test

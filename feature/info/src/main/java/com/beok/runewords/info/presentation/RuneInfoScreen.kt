@@ -153,7 +153,10 @@ private fun RuneEffectRow(
                 .padding(start = 12.dp)
                 .width(88.dp)
         )
-        Text(text = stringResource(id = messageResourceID), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = stringResource(id = messageResourceID),
+            style = MaterialTheme.typography.bodyLarge
+        )
     }
 }
 
@@ -167,10 +170,22 @@ private fun RuneTransmute(rune: Rune, onRuneClick: (Rune) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (previous != null) {
-                RecipeRow(R.string.info_make, from = previous, to = rune, current = rune, onRuneClick)
+                RecipeRow(
+                    R.string.info_make,
+                    from = previous,
+                    to = rune,
+                    current = rune,
+                    onRuneClick
+                )
             }
             if (next != null) {
-                RecipeRow(R.string.info_next_rune, from = rune, to = next, current = rune, onRuneClick)
+                RecipeRow(
+                    R.string.info_next_rune,
+                    from = rune,
+                    to = next,
+                    current = rune,
+                    onRuneClick
+                )
             }
         }
     }
@@ -196,7 +211,11 @@ private fun RecipeRow(
             RecipeRune(rune = from, current = current, onRuneClick = onRuneClick)
             Text(text = "×${from.compoundCount}", modifier = Modifier.padding(horizontal = 6.dp))
             from.gemResourceID?.let { gem ->
-                Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
                 Image(
                     painter = painterResource(id = gem),
                     contentDescription = null,
@@ -239,7 +258,10 @@ private fun RecipeRune(rune: Rune, current: Rune, onRuneClick: (Rune) -> Unit) {
             contentDescription = null,
             modifier = Modifier.size(36.dp)
         )
-        Text(text = stringResource(id = rune.nameResourceID), style = MaterialTheme.typography.labelSmall)
+        Text(
+            text = stringResource(id = rune.nameResourceID),
+            style = MaterialTheme.typography.labelSmall
+        )
     }
 }
 

@@ -8,7 +8,8 @@ package com.beok.runewords.common.option
  */
 object RuneWordOptionCatalog {
 
-    fun find(runeWordName: String): List<RuneWordOptionSection>? = runeWordOptionDefinitions[runeWordName]
+    fun find(runeWordName: String): List<RuneWordOptionSection>? =
+        runeWordOptionDefinitions[runeWordName]
 
     val runeWordNames: Set<String> get() = runeWordOptionDefinitions.keys
 }
