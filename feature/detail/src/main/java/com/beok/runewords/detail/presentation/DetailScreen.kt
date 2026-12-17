@@ -273,7 +273,8 @@ private fun RuneWordsOptions(sections: List<FormattedOptionSection>) {
         color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            sections.getOrElse(selectedIndex) { sections.first() }.lines.forEach { OptionRow(line = it) }
+            val section = sections.getOrElse(selectedIndex) { sections.first() }
+            section.lines.forEach { OptionRow(line = it) }
         }
     }
 }
@@ -294,7 +295,9 @@ private fun OptionRow(line: FormattedOptionLine) {
         buildAnnotatedString {
             append(label)
             append(' ')
-            withStyle(SpanStyle(color = variableColor, fontWeight = FontWeight.Bold)) { append(value) }
+            withStyle(SpanStyle(color = variableColor, fontWeight = FontWeight.Bold)) {
+                append(value)
+            }
             if (line.isPerLevel) {
                 withStyle(SpanStyle(color = mutedColor, fontSize = 12.sp)) { append(" $perLevel") }
             }

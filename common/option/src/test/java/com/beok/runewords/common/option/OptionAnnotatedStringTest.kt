@@ -7,7 +7,10 @@ import org.junit.jupiter.api.Test
 class OptionAnnotatedStringTest {
 
     private val sections = listOf(
-        FormattedOptionSection(title = "Shield", lines = listOf(line("+2 all skills"), line("+25-35% FCR", true))),
+        FormattedOptionSection(
+            title = "Shield",
+            lines = listOf(line("+2 all skills"), line("+25-35% FCR", true))
+        ),
         FormattedOptionSection(title = null, lines = listOf(line("+22 vitality")))
     )
 
@@ -30,5 +33,6 @@ class OptionAnnotatedStringTest {
         }
     }
 
-    private fun line(text: String, isVariable: Boolean = false) = FormattedOptionLine(text, isVariable)
+    private fun line(text: String, isVariable: Boolean = false) =
+        FormattedOptionLine(text, isVariable)
 }

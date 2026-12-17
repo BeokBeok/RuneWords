@@ -19,11 +19,15 @@ import com.beok.runewords.common.option.toAnnotatedString
  */
 @Suppress("SpreadOperator")
 @Composable
-internal fun rememberFormattedOptionSections(sections: List<RuneWordOptionSection>): List<FormattedOptionSection> {
+internal fun rememberFormattedOptionSections(
+    sections: List<RuneWordOptionSection>
+): List<FormattedOptionSection> {
     val configuration = LocalConfiguration.current
     val resources = LocalContext.current.resources
     return remember(sections, configuration) {
-        RuneWordOptionFormatter { resID, args -> resources.getString(resID, *args) }.format(sections)
+        RuneWordOptionFormatter { resID, args ->
+            resources.getString(resID, *args)
+        }.format(sections)
     }
 }
 

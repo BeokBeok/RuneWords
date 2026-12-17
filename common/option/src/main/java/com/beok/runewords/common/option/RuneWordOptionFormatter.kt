@@ -63,7 +63,8 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
         // 값에 단위 글자가 붙으면(예: 5초, 15%만큼) 이름만으로는 뜻이 안 통한다.
         val match = VALUE_SLOT.find(marked)?.takeIf { marked.isBoundaryAround(it.range) }
         val label = match?.let { OptionFilterLabel.stripValues(marked.removeRange(it.range)) }
-        return if (match == null || label.isNullOrBlank()) null else label to match.value.replace(VALUE_MARK, argText)
+        val value = match?.value?.replace(VALUE_MARK, argText)
+        return if (label.isNullOrBlank() || value == null) null else label to value
     }
 
     /** 레벨 비례 값은 계수만 쓴다. "레벨당"은 화면이 따로 붙인다. */

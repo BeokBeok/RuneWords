@@ -231,8 +231,12 @@ class RuneWordOptionFormatterTest {
         )
 
         // when
-        val ko = koFormatter.format(sections).single().lines.map { Triple(it.label, it.value, it.isPerLevel) }
-        val en = enFormatter.format(sections).single().lines.map { Triple(it.label, it.value, it.isPerLevel) }
+        val ko = koFormatter.format(sections).single().lines.map {
+            Triple(it.label, it.value, it.isPerLevel)
+        }
+        val en = enFormatter.format(sections).single().lines.map {
+            Triple(it.label, it.value, it.isPerLevel)
+        }
 
         // then
         assertEquals(
@@ -278,8 +282,14 @@ class RuneWordOptionFormatterTest {
         val actual = koFormatter.format(sections).single().lines
 
         // then
-        assertEquals(expected = listOf(null, null, null, null), actual = actual.map(FormattedOptionLine::label))
-        assertEquals(expected = listOf(null, null, null, null), actual = actual.map(FormattedOptionLine::value))
+        assertEquals(
+            expected = listOf(null, null, null, null),
+            actual = actual.map(FormattedOptionLine::label)
+        )
+        assertEquals(
+            expected = listOf(null, null, null, null),
+            actual = actual.map(FormattedOptionLine::value)
+        )
     }
 
     @Test
@@ -290,7 +300,9 @@ class RuneWordOptionFormatterTest {
                 formatter.format(sections).flatMap(FormattedOptionSection::lines)
                     .filter { it.label != null }
                     .forEach { line ->
-                        assert(line.label!!.isNotBlank() && !line.value.isNullOrBlank()) { "$name: $line" }
+                        assert(line.label!!.isNotBlank() && !line.value.isNullOrBlank()) {
+                            "$name: $line"
+                        }
                         assert('\u0000' !in line.label + line.value) { "$name: $line" }
                     }
             }
