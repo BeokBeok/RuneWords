@@ -19,7 +19,6 @@ dependencies {
     implementation(project(":common:option"))
     api(libs.compose.runtime)
     implementation(libs.core.ktx)
-    implementation(libs.constraintlayout.compose)
     implementation(libs.lifecycle.runtime.compose)
 
     implementation(libs.play.services.ads)
