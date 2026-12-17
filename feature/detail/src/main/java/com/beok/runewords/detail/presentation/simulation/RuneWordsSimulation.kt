@@ -41,7 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.beok.runewords.common.model.Rune
@@ -51,7 +50,8 @@ import com.beok.runewords.common.resource.iconResourceID
 import com.beok.runewords.common.resource.nameResourceID
 import com.beok.runewords.detail.R
 import com.beok.runewords.detail.presentation.model.RuneWordsItem
-import com.beok.runewords.detail.presentation.option.rememberRuneWordsOptionText
+import com.beok.runewords.detail.presentation.option.OptionRow
+import com.beok.runewords.detail.presentation.option.rememberFormattedOptionSections
 
 private const val UsedRuneAlpha = 0.3f
 
@@ -193,14 +193,9 @@ private fun SimulationResult(
     if (isRuneWord) {
         // 룬워드가 새로 만들어지거나 아이템 종류가 바뀔 때마다 수치를 다시 정한다.
         val rolledSections = remember(sections) { sections.roll() }
-        rememberRuneWordsOptionText(rolledSections)?.let {
-            Text(
-                text = it,
-                modifier = Modifier.padding(top = 16.dp),
-                fontSize = 16.sp,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.primary
-            )
+        val lines = rememberFormattedOptionSections(rolledSections).flatMap { it.lines }
+        Column(modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)) {
+            lines.forEach { OptionRow(line = it) }
         }
     } else if (isComplete) {
         Text(

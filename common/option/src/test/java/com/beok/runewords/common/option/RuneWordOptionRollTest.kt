@@ -50,8 +50,30 @@ class RuneWordOptionRollTest {
         val actual = formatter.format(sections.roll()).single().lines.single()
 
         assertEquals(
-            expected = FormattedOptionLine(text = "피해 +300% 증가 (300~300)", isVariable = true),
+            expected = FormattedOptionLine(
+                text = "피해 +300% 증가 (300~300)",
+                isVariable = true,
+                label = "피해 증가",
+                value = "+300%",
+                range = "300~300"
+            ),
             actual = actual
         )
+    }
+
+    @Test
+    fun `굴린 레벨 비례 수치는_계수만 값으로 쓴다`() {
+        val sections = listOf(
+            RuneWordOptionSection(
+                options = listOf(option(OptionType.VITALITY, OptionArg.PerLevelRange(0.5, 0.5)))
+            )
+        )
+
+        val formatter = RuneWordOptionFormatter(XmlStringResources.KO::getString)
+        val actual = formatter.format(sections.roll()).single().lines.single()
+
+        assertEquals(expected = "+0.5", actual = actual.value)
+        assertEquals(expected = true, actual = actual.isPerLevel)
+        assertEquals(expected = "0.5~0.5", actual = actual.range)
     }
 }

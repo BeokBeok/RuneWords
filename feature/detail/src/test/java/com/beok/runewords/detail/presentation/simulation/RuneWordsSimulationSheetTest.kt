@@ -38,7 +38,7 @@ internal class RuneWordsSimulationSheetTest {
 
         runes.forEach(::tapRune)
 
-        composeRule.onNodeWithText("+300 to life").assertExists()
+        composeRule.onNodeWithText("+300", substring = true).assertExists()
     }
 
     @Test
@@ -81,8 +81,8 @@ internal class RuneWordsSimulationSheetTest {
         ).performClick()
         runes.forEach(::tapRune)
 
-        composeRule.onNodeWithText("+100 to life").assertExists()
-        composeRule.onNodeWithText("+300 to life").assertDoesNotExist()
+        composeRule.onNodeWithText("+100", substring = true).assertExists()
+        composeRule.onNodeWithText("+300", substring = true).assertDoesNotExist()
     }
 
     private fun show(sections: List<RuneWordOptionSection>) {

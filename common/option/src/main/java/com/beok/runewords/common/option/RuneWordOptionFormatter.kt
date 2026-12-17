@@ -7,13 +7,15 @@ import java.math.BigDecimal
  * 옵션 한 줄. [label]과 [value]가 있으면 화면은 이름을 왼쪽, 값을 오른쪽에 둔다.
  * 값이 2개 이상이거나 없는 옵션, 값에 단위 글자가 붙은 옵션은 둘 다 null이고 [text]를 한 줄로 쓴다.
  * [isPerLevel]이면 [value]는 캐릭터 레벨당 계수다.
+ * [range]는 굴린 값의 원래 범위다. 나눈 옵션에만 있다.
  */
 data class FormattedOptionLine(
     val text: String,
     val isVariable: Boolean,
     val label: String? = null,
     val value: String? = null,
-    val isPerLevel: Boolean = false
+    val isPerLevel: Boolean = false,
+    val range: String? = null
 )
 
 data class FormattedOptionSection(val title: String?, val lines: List<FormattedOptionLine>)
@@ -49,7 +51,12 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
             isVariable = option.args.any(OptionArg::isVariable)
         )
         return splitLabelValue(option)?.let { (label, value) ->
-            line.copy(label = label, value = value, isPerLevel = option.args.single().isPerLevel)
+            line.copy(
+                label = label,
+                value = value,
+                isPerLevel = option.args.single().isPerLevel,
+                range = ranges.singleOrNull()
+            )
         } ?: line
     }
 
@@ -72,6 +79,7 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
         is OptionArg.PerLevel -> arg.factor.toPlainString()
         is OptionArg.PerLevelRange -> formatRange(arg.minFactor, arg.maxFactor)
         is OptionArg.Fixed, is OptionArg.Range, is OptionArg.DamageRange -> formatArg(arg)
+        is OptionArg.Rolled -> formatSplitValue(arg.value)
         else -> null
     }
 
@@ -82,7 +90,9 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
         getOrNull(index)?.let { it.isWhitespace() || it in "()" } ?: true
 
     private val OptionArg.isPerLevel: Boolean
-        get() = this is OptionArg.PerLevel || this is OptionArg.PerLevelRange
+        get() = this is OptionArg.PerLevel ||
+            this is OptionArg.PerLevelRange ||
+            (this is OptionArg.Rolled && value.isPerLevel)
 
     private fun formatRolledRange(range: OptionArg): String = when (range) {
         is OptionArg.Range -> formatRange(range.min, range.max)
