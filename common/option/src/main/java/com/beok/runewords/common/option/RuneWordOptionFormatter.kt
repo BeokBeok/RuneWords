@@ -13,21 +13,22 @@ data class FormattedOptionSection(val title: String?, val lines: List<FormattedO
  * [getString]은 문자열 리소스 ID와 format 인자를 받아 현재 언어의 문자열을 돌려준다.
  * 화면에서는 `Resources.getString`을 넘긴다.
  */
-class RuneWordOptionFormatter(
-    private val getString: (resID: Int, args: Array<out Any>) -> String
-) {
+class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<out Any>) -> String) {
 
-    fun format(sections: List<RuneWordOptionSection>): List<FormattedOptionSection> = sections.map { section ->
-        FormattedOptionSection(
-            title = section.title?.let { getString(it.titleResID, emptyArray()) },
-            lines = section.options.map(::formatOption)
-        )
-    }
+    fun format(sections: List<RuneWordOptionSection>): List<FormattedOptionSection> =
+        sections.map { section ->
+            FormattedOptionSection(
+                title = section.title?.let { getString(it.titleResID, emptyArray()) },
+                lines = section.options.map(::formatOption)
+            )
+        }
 
     private fun formatOption(option: RuneWordOption): FormattedOptionLine {
         val text = getString(option.type.templateResID, option.args.map(::formatArg).toTypedArray())
         // 굴린 수치는 원래 범위를 뒤에 붙여 범위 안에서 어느 정도인지 보여 준다.
-        val ranges = option.args.filterIsInstance<OptionArg.Rolled>().map { formatRolledRange(it.range) }
+        val ranges = option.args.filterIsInstance<OptionArg.Rolled>().map {
+            formatRolledRange(it.range)
+        }
         return FormattedOptionLine(
             text = if (ranges.isEmpty()) {
                 text
@@ -67,5 +68,6 @@ class RuneWordOptionFormatter(
     )
 
     /** 소수점 뒤의 불필요한 0을 지운다. 예: 1.50 -> 1.5, 300.0 -> 300 */
-    private fun Number.toPlainString(): String = BigDecimal(toString()).stripTrailingZeros().toPlainString()
+    private fun Number.toPlainString(): String =
+        BigDecimal(toString()).stripTrailingZeros().toPlainString()
 }

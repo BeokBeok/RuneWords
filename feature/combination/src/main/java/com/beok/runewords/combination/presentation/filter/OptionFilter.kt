@@ -27,7 +27,9 @@ internal data class OptionFilterChip(
 internal class OptionFilter(
     private val optionsByRuneWord: Map<String, List<RuneWordOption>>,
     labelOf: (OptionType) -> String,
-    labelComparator: Comparator<String> = Collator.getInstance().let { collator -> Comparator(collator::compare) }
+    labelComparator: Comparator<String> = Collator.getInstance().let { collator ->
+        Comparator(collator::compare)
+    }
 ) {
 
     /**
@@ -52,7 +54,9 @@ internal class OptionFilter(
                     key = keyByLabel.getValue(label),
                     label = label,
                     types = typeSet,
-                    runeWordCount = optionsByRuneWord.values.count { options -> options.any { it.type in typeSet } }
+                    runeWordCount = optionsByRuneWord.values.count { options ->
+                        options.any { it.type in typeSet }
+                    }
                 )
             }
             .sortedWith(compareBy(labelComparator, OptionFilterChip::label))
@@ -61,7 +65,8 @@ internal class OptionFilter(
     private val chipByKey: Map<String, OptionFilterChip> = chips.associateBy(OptionFilterChip::key)
 
     /** [keys] 중 이 룬에 있는 칩의 key만 남긴다. 언어가 바뀌어 없어진 key를 버린다. */
-    fun validKeys(keys: Set<String>): Set<String> = keys.filterTo(linkedSetOf(), chipByKey::containsKey)
+    fun validKeys(keys: Set<String>): Set<String> =
+        keys.filterTo(linkedSetOf(), chipByKey::containsKey)
 
     /** [keys]에 맞는 룬워드 이름. [keys]가 비어 있으면 모든 룬워드다. */
     fun matchingRuneWords(keys: Set<String>): Set<String> {

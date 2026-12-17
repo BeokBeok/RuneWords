@@ -11,7 +11,10 @@ fun NavController.navigateToRanking() {
     }
 }
 
-fun NavGraphBuilder.rankingScreen(onRuneClick: (String) -> Unit, onRuneWordClick: (String) -> Unit) {
+fun NavGraphBuilder.rankingScreen(
+    onRuneClick: (String) -> Unit,
+    onRuneWordClick: (String) -> Unit
+) {
     composable<Ranking> {
         RankingRoute(
             onRuneClick = onRuneClick,

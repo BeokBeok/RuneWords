@@ -123,7 +123,13 @@ private fun OptionFilterChips(
                 selected = selected,
                 onClick = { onToggle(chip.key) },
                 label = {
-                    Text(text = stringResource(R.string.option_filter_chip, chip.label, chip.runeWordCount))
+                    Text(
+                        text = stringResource(
+                            R.string.option_filter_chip,
+                            chip.label,
+                            chip.runeWordCount
+                        )
+                    )
                 },
                 enabled = selected || isEnabled(chip.key),
                 leadingIcon = if (selected) {

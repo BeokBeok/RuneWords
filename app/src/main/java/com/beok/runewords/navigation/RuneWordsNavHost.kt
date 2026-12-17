@@ -22,6 +22,8 @@ import com.beok.runewords.ranking.presentation.navigation.rankingScreen
 
 private const val TransitionDurationMillis = 300
 
+private val replaceRuneInfo = navOptions { popUpTo<RuneInfo> { inclusive = true } }
+
 @Composable
 fun RuneWordsNavHost(
     navController: NavHostController = rememberNavController(),
@@ -73,7 +75,7 @@ fun RuneWordsNavHost(
             onBackClick = { navController.popBackStack() },
             // 룬 정보끼리 이동해도 뒤로가기 한 번에 조합 화면으로 돌아가게 한다.
             onRuneClick = {
-                navController.navigateToRuneInfo(it, navOptions { popUpTo<RuneInfo> { inclusive = true } })
+                navController.navigateToRuneInfo(it, replaceRuneInfo)
             }
         )
         detailScreen(

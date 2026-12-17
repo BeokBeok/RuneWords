@@ -49,7 +49,9 @@ internal class RankingViewModelTest {
         )
 
         // when
-        val state = viewModel.rankingState.first { it is RankingState.Content } as RankingState.Content
+        val state = viewModel.rankingState.first {
+            it is RankingState.Content
+        } as RankingState.Content
 
         // then
         assertEquals(expected = 7, actual = state.periodDays)
@@ -102,7 +104,9 @@ internal class RankingViewModelTest {
         )
 
         // when
-        val state = viewModel.rankingState.first { it is RankingState.Content } as RankingState.Content
+        val state = viewModel.rankingState.first {
+            it is RankingState.Content
+        } as RankingState.Content
 
         // then
         assertEquals(expected = listOf(Rune.BER, Rune.JAH), actual = state.runes)

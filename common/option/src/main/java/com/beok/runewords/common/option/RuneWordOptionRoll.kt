@@ -6,12 +6,20 @@ import kotlin.random.Random
 private const val PerLevelStep = 8
 
 /** 범위 수치를 범위 안의 값 하나로 정한다. 룬워드 제작 시뮬레이션에서 쓴다. */
-fun List<RuneWordOptionSection>.roll(random: Random = Random): List<RuneWordOptionSection> = map { section ->
-    section.copy(options = section.options.map { it.copy(args = it.args.map { arg -> arg.roll(random) }) })
-}
+fun List<RuneWordOptionSection>.roll(random: Random = Random): List<RuneWordOptionSection> =
+    map { section ->
+        section.copy(
+            options = section.options.map {
+                it.copy(args = it.args.map { arg -> arg.roll(random) })
+            }
+        )
+    }
 
 private fun OptionArg.roll(random: Random): OptionArg = when (this) {
-    is OptionArg.Range -> OptionArg.Rolled(OptionArg.Fixed(random.nextInt(min.toInt(), max.toInt() + 1)), range = this)
+    is OptionArg.Range -> {
+        val value = random.nextInt(min.toInt(), max.toInt() + 1)
+        OptionArg.Rolled(OptionArg.Fixed(value), range = this)
+    }
     is OptionArg.PerLevelRange -> {
         val step = random.nextInt(
             (minFactor.toDouble() * PerLevelStep).toInt(),

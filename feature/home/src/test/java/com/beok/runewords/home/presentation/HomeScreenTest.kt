@@ -45,7 +45,10 @@ internal class HomeScreenTest {
                     }
                 }
             ) {
-                HomeScreen(onRuneClick = clickedRunes::add, onRankingClick = { rankingClickCount++ })
+                HomeScreen(
+                    onRuneClick = clickedRunes::add,
+                    onRankingClick = { rankingClickCount++ }
+                )
             }
         }
     }
@@ -56,12 +59,17 @@ internal class HomeScreenTest {
 
         assertEquals(listOf(Rune.EL.name), clickedRunes)
         assertEquals(TrackingConstants.Rune.CLICK, events.single().first)
-        assertEquals(Rune.EL.name, events.single().second?.getString(TrackingConstants.Params.RUNE_NAME))
+        assertEquals(
+            Rune.EL.name,
+            events.single().second?.getString(TrackingConstants.Params.RUNE_NAME)
+        )
     }
 
     @Test
     fun `랭킹 아이콘을 누르면_랭킹 화면으로 이동한다`() {
-        composeRule.onNodeWithContentDescription(context.getString(R.string.home_ranking)).performClick()
+        composeRule.onNodeWithContentDescription(
+            context.getString(R.string.home_ranking)
+        ).performClick()
 
         assertEquals(1, rankingClickCount)
     }

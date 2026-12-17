@@ -25,7 +25,10 @@ internal class RuneWordsItemMapperTest {
         val actual = mapper.toItem(runeWordsDetail(name = "fortitude"))
 
         // then
-        assertEquals(expected = RuneWordOptionCatalog.find("fortitude"), actual = actual.optionSections)
+        assertEquals(
+            expected = RuneWordOptionCatalog.find("fortitude"),
+            actual = actual.optionSections
+        )
     }
 
     @Test

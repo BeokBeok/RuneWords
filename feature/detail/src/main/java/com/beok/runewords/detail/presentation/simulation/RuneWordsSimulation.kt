@@ -212,7 +212,11 @@ private fun SimulationResult(
 }
 
 @Composable
-private fun SectionSelector(sections: List<RuneWordOptionSection>, selectedIndex: Int, onSelect: (Int) -> Unit) {
+private fun SectionSelector(
+    sections: List<RuneWordOptionSection>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit
+) {
     Row(
         modifier = Modifier
             .padding(top = 12.dp)

@@ -7,7 +7,8 @@ internal interface RuneWordsDetailRepository {
 
     fun fetchInfo(name: String): Flow<RuneWordsDetail>
 
-    class Fake(private val detail: (name: String) -> Flow<RuneWordsDetail>) : RuneWordsDetailRepository {
+    class Fake(private val detail: (name: String) -> Flow<RuneWordsDetail>) :
+        RuneWordsDetailRepository {
 
         override fun fetchInfo(name: String): Flow<RuneWordsDetail> = detail(name)
     }

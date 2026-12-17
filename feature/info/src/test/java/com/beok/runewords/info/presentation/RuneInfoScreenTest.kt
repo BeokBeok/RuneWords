@@ -39,7 +39,11 @@ internal class RuneInfoScreenTest {
             .groupingBy { it }
             .eachCount()
             .forEach { (text, count) ->
-                assertEquals(text, count, composeRule.onAllNodesWithText(text).fetchSemanticsNodes().size)
+                assertEquals(
+                    text,
+                    count,
+                    composeRule.onAllNodesWithText(text).fetchSemanticsNodes().size
+                )
             }
     }
 
@@ -62,7 +66,9 @@ internal class RuneInfoScreenTest {
         var clicked: Rune? = null
         composeRule.setContent { RuneInfoScreen(rune = Rune.EL, onRuneClick = { clicked = it }) }
 
-        composeRule.onNodeWithText(context.getString(Rune.ELD.nameResourceID)).performScrollTo().performClick()
+        composeRule.onNodeWithText(
+            context.getString(Rune.ELD.nameResourceID)
+        ).performScrollTo().performClick()
 
         assertEquals(Rune.ELD, clicked)
     }
@@ -70,9 +76,13 @@ internal class RuneInfoScreenTest {
     @Test
     fun `뒤로 버튼을 누르면_onBackClick을 부른다`() {
         var backClicked = false
-        composeRule.setContent { RuneInfoScreen(rune = Rune.EL, onBackClick = { backClicked = true }) }
+        composeRule.setContent {
+            RuneInfoScreen(rune = Rune.EL, onBackClick = { backClicked = true })
+        }
 
-        composeRule.onNodeWithContentDescription(context.getString(R.string.info_back)).performClick()
+        composeRule.onNodeWithContentDescription(
+            context.getString(R.string.info_back)
+        ).performClick()
 
         assertEquals(true, backClicked)
     }

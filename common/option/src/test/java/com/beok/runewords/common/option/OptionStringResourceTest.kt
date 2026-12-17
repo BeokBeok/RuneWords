@@ -15,7 +15,11 @@ class OptionStringResourceTest {
         Skill.entries.map(Skill::nameResID) +
         CharacterClass.entries.map(CharacterClass::nameResID) +
         OptionSectionTitle.entries.map(OptionSectionTitle::titleResID) +
-        listOf(R.string.option_value_range, R.string.option_value_per_level, R.string.option_value_per_level_range)
+        listOf(
+            R.string.option_value_range,
+            R.string.option_value_per_level,
+            R.string.option_value_per_level_range
+        )
 
     @Test
     fun `옵션 문자열은_en과 ko에 같은 이름으로 모두 있어야 한다`() {
