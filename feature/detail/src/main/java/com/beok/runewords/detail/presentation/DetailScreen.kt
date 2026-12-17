@@ -39,26 +39,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineBreak
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.os.bundleOf
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.beok.runewords.common.model.Rune
-import com.beok.runewords.common.option.FormattedOptionLine
 import com.beok.runewords.common.option.FormattedOptionSection
 import com.beok.runewords.common.resource.iconResourceID
 import com.beok.runewords.common.resource.nameResourceID
@@ -70,14 +61,13 @@ import com.beok.runewords.detail.R
 import com.beok.runewords.detail.presentation.model.DetailState
 import com.beok.runewords.detail.presentation.model.RuneWordsItem
 import com.beok.runewords.detail.presentation.option.rememberFormattedOptionSections
-import com.beok.runewords.detail.presentation.option.variableOptionColor
+import com.beok.runewords.detail.presentation.option.OptionRow
 import com.beok.runewords.detail.presentation.simulation.RuneWordsSimulationSheet
 import com.beok.runewords.tracking.LocalTracker
 import com.beok.runewords.tracking.TrackingConstants
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
-import com.beok.runewords.common.option.R as OptionR
 
 @Composable
 internal fun DetailRoute(
@@ -278,41 +268,6 @@ private fun RuneWordsOptions(sections: List<FormattedOptionSection>) {
             section.lines.forEach { OptionRow(line = it) }
         }
     }
-}
-
-/** 게임 툴팁처럼 가운데 정렬한다. 나눈 옵션은 이름 바로 뒤에 값을 굵게 붙인다. */
-@Composable
-private fun OptionRow(line: FormattedOptionLine) {
-    val label = line.label
-    val value = line.value
-    val perLevel = stringResource(id = OptionR.string.option_value_per_level_unit)
-    val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val highlightColor = variableOptionColor()
-    val variableColor = if (line.isVariable) highlightColor else Color.Unspecified
-    // 나누지 못한 옵션은 줄 전체를, 나눈 옵션은 값만 강조 색으로 쓴다.
-    val text = if (label == null || value == null) {
-        buildAnnotatedString { withStyle(SpanStyle(color = variableColor)) { append(line.text) } }
-    } else {
-        buildAnnotatedString {
-            append(label)
-            append(' ')
-            withStyle(SpanStyle(color = variableColor, fontWeight = FontWeight.Bold)) {
-                append(value)
-            }
-            if (line.isPerLevel) {
-                withStyle(SpanStyle(color = mutedColor, fontSize = 12.sp)) { append(" $perLevel") }
-            }
-        }
-    }
-    Text(
-        text = text,
-        // 한국어가 글자 중간에서 끊기지 않게 어절 단위로 줄바꿈한다. API 33 미만은 무시된다.
-        style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
-        textAlign = TextAlign.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
