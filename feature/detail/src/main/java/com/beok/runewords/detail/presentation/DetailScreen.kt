@@ -59,7 +59,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.beok.runewords.common.model.Rune
 import com.beok.runewords.common.option.FormattedOptionLine
 import com.beok.runewords.common.option.FormattedOptionSection
-import com.beok.runewords.common.option.VariableOptionColor
 import com.beok.runewords.common.resource.iconResourceID
 import com.beok.runewords.common.resource.nameResourceID
 import com.beok.runewords.common.resource.number
@@ -70,6 +69,7 @@ import com.beok.runewords.detail.R
 import com.beok.runewords.detail.presentation.model.DetailState
 import com.beok.runewords.detail.presentation.model.RuneWordsItem
 import com.beok.runewords.detail.presentation.option.rememberFormattedOptionSections
+import com.beok.runewords.detail.presentation.option.variableOptionColor
 import com.beok.runewords.detail.presentation.simulation.RuneWordsSimulationSheet
 import com.beok.runewords.tracking.LocalTracker
 import com.beok.runewords.tracking.TrackingConstants
@@ -285,7 +285,8 @@ private fun OptionRow(line: FormattedOptionLine) {
     val value = line.value
     val perLevel = stringResource(id = OptionR.string.option_value_per_level_unit)
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val variableColor = if (line.isVariable) VariableOptionColor else Color.Unspecified
+    val highlightColor = variableOptionColor()
+    val variableColor = if (line.isVariable) highlightColor else Color.Unspecified
     // 나누지 못한 옵션은 줄 전체를, 나눈 옵션은 값만 강조 색으로 쓴다.
     val text = if (label == null || value == null) {
         buildAnnotatedString { withStyle(SpanStyle(color = variableColor)) { append(line.text) } }

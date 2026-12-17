@@ -1,13 +1,17 @@
 package com.beok.runewords.detail.presentation.option
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import com.beok.runewords.common.option.FormattedOptionSection
 import com.beok.runewords.common.option.RuneWordOptionFormatter
 import com.beok.runewords.common.option.RuneWordOptionSection
+import com.beok.runewords.common.option.VariableOptionColor
+import com.beok.runewords.common.option.VariableOptionDarkColor
 import com.beok.runewords.common.option.toAnnotatedString
 
 /**
@@ -29,5 +33,13 @@ internal fun rememberFormattedOptionSections(sections: List<RuneWordOptionSectio
 @Composable
 internal fun rememberRuneWordsOptionText(sections: List<RuneWordOptionSection>): AnnotatedString? {
     val formatted = rememberFormattedOptionSections(sections)
-    return remember(formatted) { formatted.takeIf { it.isNotEmpty() }?.toAnnotatedString() }
+    val variableColor = variableOptionColor()
+    return remember(formatted, variableColor) {
+        formatted.takeIf { it.isNotEmpty() }?.toAnnotatedString(variableColor)
+    }
 }
+
+/** 수치가 달라지는 값의 강조 색상. 다크 테마에서는 더 밝은 빨강을 쓴다. */
+@Composable
+internal fun variableOptionColor(): Color =
+    if (isSystemInDarkTheme()) VariableOptionDarkColor else VariableOptionColor
