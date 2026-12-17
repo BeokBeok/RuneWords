@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -305,7 +306,8 @@ private fun OptionRow(line: FormattedOptionLine) {
     }
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyLarge,
+        // 한국어가 글자 중간에서 끊기지 않게 어절 단위로 줄바꿈한다. API 33 미만은 무시된다.
+        style = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading),
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
