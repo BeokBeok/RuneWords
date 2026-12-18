@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="ranking_title">Ranking</string>
-    <string name="ranking_period">Based on the last %d days</string>
-    <string name="ranking_period_with_dates">Based on the last %1$d days (%2$s ~ %3$s)</string>
+    <string name="ranking_period">Weekly ranking</string>
+    <!-- %1$d(기간 일수)는 RankingScreen.kt가 넘기는 인자 순서를 유지하려고 남긴다. 주간 문구에서는 쓰지 않는다. -->
+    <string name="ranking_period_with_dates" tools:ignore="StringFormatCount">Weekly ranking (%2$s ~ %3$s)</string>
     <string name="ranking_runes">Popular runes (by clicks)</string>
     <string name="ranking_rune_words">Popular rune words (by clicks)</string>
     <string name="ranking_empty">There is no ranking data yet.</string>
