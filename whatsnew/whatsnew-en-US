@@ -1,3 +1,3 @@
-[ver 3.14.0]
-- Redesigned the rune word detail and rune info screens. Option values are now shown in bold, and the crafting simulation uses the same format.
-- Fixed an issue where the app update prompt appeared late or got stuck.
+[ver 3.15.0]
+- Redesigned the ranking screen. The top 3 now have crown and medal icons.
+- Rankings are now weekly, based on the previous Monday through Sunday.
