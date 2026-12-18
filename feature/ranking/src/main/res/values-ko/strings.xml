@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="ranking_title">랭킹</string>
     <string name="ranking_period">주간 랭킹</string>
-    <!-- %1$d(기간 일수)는 RankingScreen.kt가 넘기는 인자 순서를 유지하려고 남긴다. 주간 문구에서는 쓰지 않는다. -->
-    <string name="ranking_period_with_dates" tools:ignore="StringFormatCount">주간 랭킹 (%2$s ~ %3$s)</string>
-    <string name="ranking_runes">인기 룬 (클릭 수 기준)</string>
-    <string name="ranking_rune_words">인기 룬워드 (클릭 수 기준)</string>
+    <string name="ranking_period_with_dates">주간 랭킹 (%1$s ~ %2$s)</string>
+    <string name="ranking_runes">많이 찾는 룬</string>
+    <string name="ranking_rune_words">많이 찾는 룬워드</string>
     <string name="ranking_empty">아직 랭킹 데이터가 없습니다.</string>
     <string name="ranking_failed">랭킹을 불러오지 못했습니다.</string>
+    <string name="ranking_back">뒤로</string>
+    <string name="ranking_rank">%d위</string>
 </resources>

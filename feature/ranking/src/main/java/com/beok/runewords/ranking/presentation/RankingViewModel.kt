@@ -13,6 +13,7 @@ import com.beok.runewords.ranking.presentation.model.RankingRuneWordItem
 import com.beok.runewords.ranking.presentation.model.RankingState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,6 +42,11 @@ internal class RankingViewModel @Inject constructor(
             initialValue = RankingState.None
         )
 
+    // 연도는 빼고 "12.11"처럼 줄입니다. 형식이 다르면 받은 값을 그대로 씁니다.
+    private fun String.toShortDate(): String = runCatching {
+        LocalDate.parse(this).let { "${it.monthValue}.${it.dayOfMonth}" }
+    }.getOrDefault(this)
+
     // 앱이 모르는 이름(새 룬워드, 오타 등)은 표시하지 않습니다.
     private fun RuneRanking.toState(): RankingState {
         val runes = runes.mapNotNull(Rune::findByName).distinct()
@@ -50,8 +56,8 @@ internal class RankingViewModel @Inject constructor(
         if (runes.isEmpty() && runeWords.isEmpty()) return RankingState.Empty
         return RankingState.Content(
             periodDays = periodDays,
-            startDate = startDate,
-            endDate = endDate,
+            startDate = startDate.toShortDate(),
+            endDate = endDate.toShortDate(),
             runes = runes.toImmutableList(),
             runeWords = runeWords.toImmutableList()
         )
