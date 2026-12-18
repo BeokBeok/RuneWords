@@ -1,15 +1,16 @@
 """GA4 이벤트를 집계해 룬/룬워드 랭킹을 Remote Config `key_ranking`에 게시한다.
 
-- rune_click(runeName), rune_words_click(runeWordsName)의 최근 N일 eventCount를 조회한다.
+- rune_click(runeName), rune_words_click(runeWordsName)의 지난주(월요일~일요일) eventCount를 조회한다.
+  주는 GA4 속성 시간대 기준이다. 매일 실행해 같은 주를 다시 집계하므로 실패나 GA4 처리 지연이 다음 실행에서 바로잡힌다.
 - 상위 항목만 JSON으로 만들어 Remote Config 템플릿의 `key_ranking` 파라미터 하나만 바꾼다.
 - 다른 파라미터(예: key_force_update_version)는 건드리지 않는다.
-- 값이 바뀌지 않으면 게시하지 않는다. 값에 집계 날짜가 들어가므로 보통 매일 게시된다.
+- 값이 바뀌지 않으면 게시하지 않는다. 같은 주에는 GA4 지연 반영분이 없으면 다시 게시하지 않는다.
 
 환경 변수:
 - GA4_PROPERTY_ID: GA4 속성 ID (숫자)
 - FIREBASE_PROJECT_ID: Firebase 프로젝트 ID
 - GOOGLE_APPLICATION_CREDENTIALS: 서비스 계정 키 파일 경로
-- RANKING_PERIOD_DAYS (선택, 기본 7), RANKING_SIZE (선택, 기본 5)
+- RANKING_SIZE (선택, 기본 5)
 - DRY_RUN=true 이면 게시하지 않고 결과만 출력한다.
 """
 
@@ -21,6 +22,8 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 PARAMETER_KEY = "key_ranking"
+# 구버전 앱이 기간 문구에 쓰는 값이다. 주간 집계라 항상 7이다.
+PERIOD_DAYS = 7
 NOT_SET_VALUES = {"", "(not set)", "(other)"}
 
 
@@ -33,11 +36,11 @@ def raise_for_status(response):
     response.raise_for_status()
 
 
-def run_report(session, property_id, event_name, parameter_name, period_days):
+def run_report(session, property_id, event_name, parameter_name, start_date, end_date):
     response = session.post(
         f"https://analyticsdata.googleapis.com/v1beta/properties/{property_id}:runReport",
         json={
-            "dateRanges": [{"startDate": f"{period_days}daysAgo", "endDate": "yesterday"}],
+            "dateRanges": [{"startDate": start_date, "endDate": end_date}],
             "dimensions": [{"name": f"customEvent:{parameter_name}"}],
             "metrics": [{"name": "eventCount"}],
             "dimensionFilter": {
@@ -53,13 +56,28 @@ def run_report(session, property_id, event_name, parameter_name, period_days):
         (row["dimensionValues"][0]["value"], int(row["metricValues"][0]["value"]))
         for row in body.get("rows", [])
     ]
-    return rows, body.get("metadata", {}).get("timeZone", "UTC")
+    return rows
 
 
-def date_range(period_days, time_zone, now=None):
-    """GA4의 `{N}daysAgo`~`yesterday`는 속성 시간대 기준이다. 같은 기준으로 날짜를 만든다."""
+def property_time_zone(session, property_id):
+    """주 경계를 정하려면 집계 전에 속성 시간대가 필요하다. Admin API 없이 가장 작은 보고서의 metadata에서 읽는다."""
+    response = session.post(
+        f"https://analyticsdata.googleapis.com/v1beta/properties/{property_id}:runReport",
+        json={
+            "dateRanges": [{"startDate": "yesterday", "endDate": "yesterday"}],
+            "metrics": [{"name": "eventCount"}],
+            "limit": 1,
+        },
+    )
+    raise_for_status(response)
+    return response.json().get("metadata", {}).get("timeZone", "UTC")
+
+
+def date_range(time_zone, now=None):
+    """가장 최근에 끝난 주의 월요일~일요일을 GA4 속성 시간대 기준으로 돌려준다. 오늘이 월요일이면 어제로 끝나는 주다."""
     today = (now or datetime.now(ZoneInfo(time_zone))).date()
-    return (today - timedelta(days=period_days)).isoformat(), (today - timedelta(days=1)).isoformat()
+    end = today - timedelta(days=today.weekday() + 1)
+    return (end - timedelta(days=6)).isoformat(), end.isoformat()
 
 
 def top_names(rows, size):
@@ -123,7 +141,6 @@ def main():
 
     property_id = os.environ["GA4_PROPERTY_ID"]
     project_id = os.environ["FIREBASE_PROJECT_ID"]
-    period_days = int(os.environ.get("RANKING_PERIOD_DAYS", "7"))
     size = int(os.environ.get("RANKING_SIZE", "5"))
     dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
 
@@ -136,13 +153,14 @@ def main():
     session = AuthorizedSession(credentials)
     print(f"서비스 계정: {getattr(credentials, 'service_account_email', '알 수 없음')}")
 
-    rune_rows, time_zone = run_report(session, property_id, "rune_click", "runeName", period_days)
-    rune_words_rows, _ = run_report(session, property_id, "rune_words_click", "runeWordsName", period_days)
-    start_date, end_date = date_range(period_days, time_zone)
+    time_zone = property_time_zone(session, property_id)
+    start_date, end_date = date_range(time_zone)
+    rune_rows = run_report(session, property_id, "rune_click", "runeName", start_date, end_date)
+    rune_words_rows = run_report(session, property_id, "rune_words_click", "runeWordsName", start_date, end_date)
     ranking = build_ranking(
         rune_rows=rune_rows,
         rune_words_rows=rune_words_rows,
-        period_days=period_days,
+        period_days=PERIOD_DAYS,
         size=size,
         start_date=start_date,
         end_date=end_date,
