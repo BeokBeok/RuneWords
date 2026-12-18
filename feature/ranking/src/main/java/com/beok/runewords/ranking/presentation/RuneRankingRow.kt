@@ -1,10 +1,8 @@
 package com.beok.runewords.ranking.presentation
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -24,14 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.beok.runewords.common.model.Rune
 import com.beok.runewords.common.resource.iconResourceID
 import com.beok.runewords.common.resource.nameResourceID
 import com.beok.runewords.common.resource.number
 import com.beok.runewords.common.resource.tierColor
-import com.beok.runewords.ranking.R
 import kotlinx.collections.immutable.ImmutableList
 
 /** 룬 순위를 가로 한 줄에 둔다. 칸 폭만 화면에 맞춰 나누고 아이콘 크기는 고정한다. */
@@ -54,31 +50,19 @@ internal fun RuneRankingRow(runes: ImmutableList<Rune>, onRuneClick: (String) ->
     }
 }
 
-/** 순위는 칸 밖 위에 둔다. 칸 안의 숫자는 홈 격자처럼 룬 번호만 뜻한다. */
+/** 순위 아이콘은 칸 밖 위에 둔다. 칸 안의 숫자는 홈 격자처럼 룬 번호만 뜻한다. */
 @Composable
 private fun RuneRankingCell(rank: Int, rune: Rune, onClick: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(8.dp)
     val interactionSource = remember { MutableInteractionSource() }
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = stringResource(id = R.string.ranking_rank, rank),
-            modifier = Modifier.padding(bottom = 4.dp),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold
-        )
+        RankIcon(rank = rank, modifier = Modifier.padding(bottom = 4.dp))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .pressScale(interactionSource)
                 .clip(shape)
                 .background(rune.tierColor)
-                .then(
-                    if (rank == 1) {
-                        Modifier.border(BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline), shape)
-                    } else {
-                        Modifier
-                    }
-                )
                 .clickable(
                     interactionSource = interactionSource,
                     indication = LocalIndication.current,

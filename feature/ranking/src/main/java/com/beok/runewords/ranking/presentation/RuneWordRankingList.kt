@@ -1,13 +1,11 @@
 package com.beok.runewords.ranking.presentation
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,21 +47,16 @@ private fun RuneWordRankingCard(rank: Int, runeWord: RankingRuneWordItem, onClic
             .pressScale(interactionSource),
         interactionSource = interactionSource,
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = if (rank == 1) BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline) else null
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = rank.toString(),
-                modifier = Modifier.width(24.dp),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
+            RankIcon(rank = rank)
             Text(
                 text = stringResource(id = runeWord.nameResourceID),
+                modifier = Modifier.padding(start = 12.dp),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (rank == 1) FontWeight.Bold else null
             )
