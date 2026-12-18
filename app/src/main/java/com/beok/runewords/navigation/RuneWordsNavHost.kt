@@ -31,6 +31,9 @@ fun RuneWordsNavHost(
     showReviewWriteForm: () -> Unit,
     showInterstitial: (onFinished: () -> Unit) -> Unit
 ) {
+    val onRuneWordClick: (String) -> Unit = { runeWordName ->
+        showInterstitial { navController.navigateToDetail(runeWordName) }
+    }
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -59,16 +62,13 @@ fun RuneWordsNavHost(
             onRankingClick = navController::navigateToRanking
         )
         rankingScreen(
+            onBackClick = { navController.popBackStack() },
             onRuneClick = navController::navigateToCombination,
-            onRuneWordClick = { runeWordName ->
-                showInterstitial { navController.navigateToDetail(runeWordName) }
-            }
+            onRuneWordClick = onRuneWordClick
         )
         combinationScreen(
             onRuneInfoClick = navController::navigateToRuneInfo,
-            onRuneWordClick = { runeWordName ->
-                showInterstitial { navController.navigateToDetail(runeWordName) }
-            },
+            onRuneWordClick = onRuneWordClick,
             showInterstitial = showInterstitial
         )
         runeInfoScreen(

@@ -1,20 +1,18 @@
 package com.beok.runewords.ranking.presentation
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,18 +26,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.beok.runewords.common.resource.iconResourceID
-import com.beok.runewords.common.resource.nameResourceID
 import com.beok.runewords.common.view.ContentLoading
 import com.beok.runewords.ranking.R
 import com.beok.runewords.ranking.presentation.model.RankingState
 
-@OptIn(ExperimentalMaterial3Api::class)
+// 태블릿과 폴드 펼친 화면에서 룬 칸이 지나치게 넓어지지 않게 한다.
+private val MaxContentWidth = 480.dp
+
 @Composable
 internal fun RankingRoute(
+    onBackClick: () -> Unit,
     onRuneClick: (String) -> Unit,
     onRuneWordClick: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -48,25 +46,31 @@ internal fun RankingRoute(
     val state: RankingState by viewModel.rankingState.collectAsStateWithLifecycle()
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(id = R.string.ranking_title),
-                        fontSize = 20.sp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
-            )
-        }
+        topBar = { RankingTopBar(onBackClick = onBackClick) }
     ) { contentPadding ->
         Box(modifier = Modifier.padding(contentPadding)) {
             RankingBody(state = state, onRuneClick = onRuneClick, onRuneWordClick = onRuneWordClick)
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RankingTopBar(onBackClick: () -> Unit) {
+    TopAppBar(
+        title = { Text(text = stringResource(id = R.string.ranking_title)) },
+        navigationIcon = {
+            IconButton(onClick = onBackClick) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_arrow_back),
+                    contentDescription = stringResource(id = R.string.ranking_back)
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background
+        )
+    )
 }
 
 @Composable
@@ -75,17 +79,24 @@ private fun RankingBody(
     onRuneClick: (String) -> Unit,
     onRuneWordClick: (String) -> Unit
 ) {
-    when (state) {
-        is RankingState.Content -> RankingContent(
-            state = state,
-            onRuneClick = onRuneClick,
-            onRuneWordClick = onRuneWordClick
-        )
+    AnimatedContent(
+        targetState = state,
+        transitionSpec = { rankingFadeThrough() },
+        contentKey = { it::class },
+        label = "rankingBody"
+    ) { target ->
+        when (target) {
+            is RankingState.Content -> RankingContent(
+                state = target,
+                onRuneClick = onRuneClick,
+                onRuneWordClick = onRuneWordClick
+            )
 
-        RankingState.Loading -> ContentLoading(isLoading = true)
-        RankingState.Empty -> RankingMessage(textResID = R.string.ranking_empty)
-        RankingState.Failed -> RankingMessage(textResID = R.string.ranking_failed)
-        RankingState.None -> Unit
+            RankingState.Loading -> ContentLoading(isLoading = true)
+            RankingState.Empty -> RankingMessage(textResID = R.string.ranking_empty)
+            RankingState.Failed -> RankingMessage(textResID = R.string.ranking_failed)
+            RankingState.None -> Box(modifier = Modifier.fillMaxSize())
+        }
     }
 }
 
@@ -95,93 +106,61 @@ private fun RankingContent(
     onRuneClick: (String) -> Unit,
     onRuneWordClick: (String) -> Unit
 ) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        if (state.periodDays > 0) {
-            item {
-                Text(
-                    text = if (state.startDate.isNotEmpty() && state.endDate.isNotEmpty()) {
-                        stringResource(
-                            id = R.string.ranking_period_with_dates,
-                            state.periodDays,
-                            state.startDate,
-                            state.endDate
-                        )
-                    } else {
-                        stringResource(id = R.string.ranking_period, state.periodDays)
-                    },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            modifier = Modifier
+                .widthIn(max = MaxContentWidth)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)
+        ) {
+            if (state.periodDays > 0) {
+                item(key = "period") { PeriodText(state = state) }
             }
-        }
-        if (state.runes.isNotEmpty()) {
-            sectionHeader(titleResID = R.string.ranking_runes)
-            itemsIndexed(
-                items = state.runes,
-                key = { _, rune -> "rune_${rune.name}" }
-            ) { index, rune ->
-                RankingRow(rank = index + 1, onClick = { onRuneClick(rune.name) }) {
-                    Image(
-                        painter = painterResource(id = rune.iconResourceID),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(end = 12.dp)
-                            .size(36.dp)
-                    )
-                    Text(
-                        text = stringResource(id = rune.nameResourceID),
-                        color = MaterialTheme.colorScheme.primary
-                    )
+            if (state.runes.isNotEmpty()) {
+                sectionHeader(titleResID = R.string.ranking_runes)
+                item(key = "runes") {
+                    RuneRankingRow(runes = state.runes, onRuneClick = onRuneClick)
                 }
             }
-        }
-        if (state.runeWords.isNotEmpty()) {
-            sectionHeader(titleResID = R.string.ranking_rune_words)
-            itemsIndexed(
-                items = state.runeWords,
-                key = { _, runeWord -> "rune_word_${runeWord.name}" }
-            ) { index, runeWord ->
-                RankingRow(rank = index + 1, onClick = { onRuneWordClick(runeWord.name) }) {
-                    Text(
-                        text = stringResource(id = runeWord.nameResourceID),
-                        color = MaterialTheme.colorScheme.primary
+            if (state.runeWords.isNotEmpty()) {
+                sectionHeader(titleResID = R.string.ranking_rune_words)
+                item(key = "rune_words") {
+                    RuneWordRankingList(
+                        runeWords = state.runeWords,
+                        onRuneWordClick = onRuneWordClick
                     )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun PeriodText(state: RankingState.Content) {
+    Text(
+        text = if (state.startDate.isNotEmpty() && state.endDate.isNotEmpty()) {
+            stringResource(
+                id = R.string.ranking_period_with_dates,
+                state.startDate,
+                state.endDate
+            )
+        } else {
+            stringResource(id = R.string.ranking_period)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 private fun LazyListScope.sectionHeader(@StringRes titleResID: Int) {
     item(key = titleResID) {
         Text(
             text = stringResource(id = titleResID),
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
+            modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )
     }
-}
-
-@Composable
-private fun RankingRow(rank: Int, onClick: () -> Unit, content: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = rank.toString(),
-            modifier = Modifier.width(32.dp),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-        content()
-    }
-    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
 }
 
 @Composable

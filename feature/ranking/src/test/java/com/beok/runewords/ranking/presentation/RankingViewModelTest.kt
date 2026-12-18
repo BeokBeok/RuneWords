@@ -55,7 +55,7 @@ internal class RankingViewModelTest {
 
         // then
         assertEquals(expected = 7, actual = state.periodDays)
-        assertEquals(expected = "2026-11-14", actual = state.startDate)
+        assertEquals(expected = "11.14", actual = state.startDate)
         assertEquals(expected = listOf(Rune.BER, Rune.JAH), actual = state.runes)
         assertEquals(expected = listOf("enigma"), actual = state.runeWords.map { it.name })
     }
@@ -110,7 +110,7 @@ internal class RankingViewModelTest {
 
         // then
         assertEquals(expected = listOf(Rune.BER, Rune.JAH), actual = state.runes)
-        assertEquals(expected = "2026-11-20", actual = state.endDate)
+        assertEquals(expected = "11.20", actual = state.endDate)
     }
 
     @Test
