@@ -56,10 +56,15 @@ private fun RuneWordRankingCard(rank: Int, runeWord: RankingRuneWordItem, onClic
             RankIcon(rank = rank)
             Text(
                 text = stringResource(id = runeWord.nameResourceID),
-                modifier = Modifier.padding(start = 12.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 12.dp),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (rank == 1) FontWeight.Bold else null
             )
+            runeWord.change?.let {
+                RankChangeText(change = it, modifier = Modifier.padding(start = 12.dp))
+            }
         }
     }
 }

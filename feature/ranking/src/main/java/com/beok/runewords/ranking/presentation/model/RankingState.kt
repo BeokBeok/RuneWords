@@ -16,7 +16,7 @@ internal sealed interface RankingState {
         val periodDays: Int,
         val startDate: String,
         val endDate: String,
-        val runes: ImmutableList<Rune>,
+        val runes: ImmutableList<RankingRuneItem>,
         val runeWords: ImmutableList<RankingRuneWordItem>
     ) : RankingState
 
@@ -27,4 +27,11 @@ internal sealed interface RankingState {
 }
 
 @Immutable
-internal data class RankingRuneWordItem(val name: String, @StringRes val nameResourceID: Int)
+internal data class RankingRuneItem(val rune: Rune, val change: RankChange? = null)
+
+@Immutable
+internal data class RankingRuneWordItem(
+    val name: String,
+    @StringRes val nameResourceID: Int,
+    val change: RankChange? = null
+)

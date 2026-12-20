@@ -12,7 +12,9 @@ internal data class RankingResponse(
     val startDate: String = "",
     val endDate: String = "",
     val runes: List<String> = emptyList(),
-    val runeWords: List<String> = emptyList()
+    val runeWords: List<String> = emptyList(),
+    val previousRunes: List<String> = emptyList(),
+    val previousRuneWords: List<String> = emptyList()
 ) : DataToDomainMapper<RuneRanking> {
 
     override fun toDomain(): RuneRanking = RuneRanking(
@@ -20,7 +22,9 @@ internal data class RankingResponse(
         startDate = startDate,
         endDate = endDate,
         runes = runes,
-        runeWords = runeWords
+        runeWords = runeWords,
+        previousRunes = previousRunes,
+        previousRuneWords = previousRuneWords
     )
 
     companion object {

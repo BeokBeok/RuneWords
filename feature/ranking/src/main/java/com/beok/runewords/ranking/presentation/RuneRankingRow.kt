@@ -23,25 +23,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.beok.runewords.common.model.Rune
 import com.beok.runewords.common.resource.iconResourceID
 import com.beok.runewords.common.resource.nameResourceID
 import com.beok.runewords.common.resource.number
 import com.beok.runewords.common.resource.tierColor
+import com.beok.runewords.ranking.presentation.model.RankingRuneItem
 import kotlinx.collections.immutable.ImmutableList
 
 /** 룬 순위를 가로 한 줄에 둔다. 칸 폭만 화면에 맞춰 나누고 아이콘 크기는 고정한다. */
 @Composable
-internal fun RuneRankingRow(runes: ImmutableList<Rune>, onRuneClick: (String) -> Unit) {
+internal fun RuneRankingRow(runes: ImmutableList<RankingRuneItem>, onRuneClick: (String) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        runes.forEachIndexed { index, rune ->
+        runes.forEachIndexed { index, item ->
             RuneRankingCell(
                 rank = index + 1,
-                rune = rune,
-                onClick = { onRuneClick(rune.name) },
+                item = item,
+                onClick = { onRuneClick(item.rune.name) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -50,9 +50,15 @@ internal fun RuneRankingRow(runes: ImmutableList<Rune>, onRuneClick: (String) ->
     }
 }
 
-/** 순위 아이콘은 칸 밖 위에 둔다. 칸 안의 숫자는 홈 격자처럼 룬 번호만 뜻한다. */
+/** 순위 아이콘은 칸 밖 위에, 변동은 칸 밖 아래에 둔다. 칸 안의 숫자는 홈 격자처럼 룬 번호만 뜻한다. */
 @Composable
-private fun RuneRankingCell(rank: Int, rune: Rune, onClick: () -> Unit, modifier: Modifier) {
+private fun RuneRankingCell(
+    rank: Int,
+    item: RankingRuneItem,
+    onClick: () -> Unit,
+    modifier: Modifier
+) {
+    val rune = item.rune
     val shape = RoundedCornerShape(8.dp)
     val interactionSource = remember { MutableInteractionSource() }
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -94,6 +100,9 @@ private fun RuneRankingCell(rank: Int, rune: Rune, onClick: () -> Unit, modifier
                     maxLines = 1
                 )
             }
+        }
+        item.change?.let {
+            RankChangeText(change = it, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }

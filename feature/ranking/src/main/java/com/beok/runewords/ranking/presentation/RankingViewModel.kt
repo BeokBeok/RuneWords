@@ -9,8 +9,10 @@ import com.beok.runewords.common.model.Rune
 import com.beok.runewords.common.model.asResult
 import com.beok.runewords.ranking.domain.RankingRepository
 import com.beok.runewords.ranking.domain.model.RuneRanking
+import com.beok.runewords.ranking.presentation.model.RankingRuneItem
 import com.beok.runewords.ranking.presentation.model.RankingRuneWordItem
 import com.beok.runewords.ranking.presentation.model.RankingState
+import com.beok.runewords.ranking.presentation.model.rankChange
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
@@ -47,12 +49,22 @@ internal class RankingViewModel @Inject constructor(
         LocalDate.parse(this).let { "${it.monthValue}.${it.dayOfMonth}" }
     }.getOrDefault(this)
 
+    private fun List<String>.toKnownRunes(): List<Rune> = mapNotNull(Rune::findByName).distinct()
+
     // 앱이 모르는 이름(새 룬워드, 오타 등)은 표시하지 않습니다.
     private fun RuneRanking.toState(): RankingState {
-        val runes = runes.mapNotNull(Rune::findByName).distinct()
+        // 전주 목록도 같은 방법으로 걸러야 화면에 보이는 순위끼리 비교합니다.
+        val previousRunes = previousRunes.toKnownRunes()
+        val previousRuneWords = previousRuneWords.filter { context.resourceIDByName(it) > 0 }
+        val runes = runes.toKnownRunes().mapIndexed { index, rune ->
+            RankingRuneItem(rune = rune, change = rankChange(rune, index + 1, previousRunes))
+        }
         val runeWords = runeWords
             .map { RankingRuneWordItem(name = it, nameResourceID = context.resourceIDByName(it)) }
             .filter { it.nameResourceID > 0 }
+            .mapIndexed { index, runeWord ->
+                runeWord.copy(change = rankChange(runeWord.name, index + 1, previousRuneWords))
+            }
         if (runes.isEmpty() && runeWords.isEmpty()) return RankingState.Empty
         return RankingState.Content(
             periodDays = periodDays,

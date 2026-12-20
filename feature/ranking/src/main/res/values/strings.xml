@@ -9,4 +9,10 @@
     <string name="ranking_failed">Could not load the ranking.</string>
     <string name="ranking_back">Back</string>
     <string name="ranking_rank">No. %d</string>
+    <string name="ranking_change_up">▲%d</string>
+    <string name="ranking_change_down">▼%d</string>
+    <string name="ranking_change_same">–</string>
+    <string name="ranking_change_up_description">Up %d from the previous week</string>
+    <string name="ranking_change_down_description">Down %d from the previous week</string>
+    <string name="ranking_change_same_description">Same rank as the previous week</string>
 </resources>
