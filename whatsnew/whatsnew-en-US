@@ -1,3 +1,2 @@
-[ver 3.15.0]
-- Redesigned the ranking screen. The top 3 now have crown and medal icons.
-- Rankings are now weekly, based on the previous Monday through Sunday.
+[ver 3.16.0]
+- Rankings now show the change from the previous week: ▲ up, ▼ down, – same rank.
