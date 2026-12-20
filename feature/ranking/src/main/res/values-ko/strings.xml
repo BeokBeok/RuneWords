@@ -9,4 +9,12 @@
     <string name="ranking_failed">랭킹을 불러오지 못했습니다.</string>
     <string name="ranking_back">뒤로</string>
     <string name="ranking_rank">%d위</string>
+    <string name="ranking_change_up">▲%d</string>
+    <string name="ranking_change_down">▼%d</string>
+    <string name="ranking_change_same">–</string>
+    <string name="ranking_change_new">NEW</string>
+    <string name="ranking_change_up_description">전주보다 %d계단 상승</string>
+    <string name="ranking_change_down_description">전주보다 %d계단 하락</string>
+    <string name="ranking_change_same_description">전주와 같은 순위</string>
+    <string name="ranking_change_new_description">전주 순위권 밖에서 새로 진입</string>
 </resources>

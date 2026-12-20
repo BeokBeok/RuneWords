@@ -31,6 +31,19 @@ internal class RankingResponseTest {
     }
 
     @Test
+    fun `전주 순위가 있으면 함께 바꿉니다`() {
+        val value = """
+            {"runes":["ber"],
+            "previousRunes":["jah","ber"],"previousRuneWords":["spirit"]}
+        """.trimIndent()
+
+        val actual = RankingResponse.parse(value).toDomain()
+
+        assertEquals(expected = listOf("jah", "ber"), actual = actual.previousRunes)
+        assertEquals(expected = listOf("spirit"), actual = actual.previousRuneWords)
+    }
+
+    @Test
     fun `기본값이나 잘못된 JSON이면 빈 랭킹을 돌려줍니다`() {
         val empty = RuneRanking(
             periodDays = 0,

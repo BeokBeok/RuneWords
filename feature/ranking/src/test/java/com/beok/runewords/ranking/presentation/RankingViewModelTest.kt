@@ -5,6 +5,7 @@ import com.beok.runewords.common.model.Rune
 import com.beok.runewords.common.test.MainCoroutineTestExtension
 import com.beok.runewords.ranking.domain.RankingRepository
 import com.beok.runewords.ranking.domain.model.RuneRanking
+import com.beok.runewords.ranking.presentation.model.RankChange
 import com.beok.runewords.ranking.presentation.model.RankingState
 import io.mockk.every
 import io.mockk.mockk
@@ -26,6 +27,7 @@ internal class RankingViewModelTest {
         every { packageName } returns "com.beok.runewords"
         every { resources } returns mockk {
             every { getIdentifier("enigma", "string", any()) } returns 1
+            every { getIdentifier("spirit", "string", any()) } returns 2
             every { getIdentifier("unknown_rune_word", "string", any()) } returns 0
         }
     }
@@ -56,8 +58,49 @@ internal class RankingViewModelTest {
         // then
         assertEquals(expected = 7, actual = state.periodDays)
         assertEquals(expected = "11.14", actual = state.startDate)
-        assertEquals(expected = listOf(Rune.BER, Rune.JAH), actual = state.runes)
+        assertEquals(expected = listOf(Rune.BER, Rune.JAH), actual = state.runes.map { it.rune })
         assertEquals(expected = listOf("enigma"), actual = state.runeWords.map { it.name })
+    }
+
+    @Test
+    fun `전주 순위와 비교해_상승 하락 유지 신규를 구분합니다`() = runTest {
+        // when
+        val state = contentOf(
+            runes = listOf("ber", "jah", "ist", "um"),
+            previousRunes = listOf("JAH", "unknown_rune", "lo", "IST", "ber"),
+            runeWords = listOf("enigma", "spirit"),
+            previousRuneWords = listOf("unknown_rune_word", "enigma")
+        )
+
+        // then: 앱이 모르는 이름을 뺀 전주 순위는 jah, lo, ist, ber 입니다.
+        assertEquals(
+            expected = listOf(
+                RankChange.Up(3),
+                RankChange.Down(1),
+                RankChange.Same,
+                RankChange.New
+            ),
+            actual = state.runes.map { it.change }
+        )
+        assertEquals(
+            expected = listOf(RankChange.Same, RankChange.New),
+            actual = state.runeWords.map { it.change }
+        )
+    }
+
+    @Test
+    fun `전주 데이터가 없는 구역은_신규가 아니라 변동 없이 표시합니다`() = runTest {
+        // when
+        val state = contentOf(
+            runes = listOf("ber", "jah"),
+            previousRunes = emptyList(),
+            runeWords = listOf("enigma"),
+            previousRuneWords = listOf("spirit")
+        )
+
+        // then
+        assertEquals(expected = listOf(null, null), actual = state.runes.map { it.change })
+        assertEquals(expected = listOf(RankChange.New), actual = state.runeWords.map { it.change })
     }
 
     @Test
@@ -109,7 +152,7 @@ internal class RankingViewModelTest {
         } as RankingState.Content
 
         // then
-        assertEquals(expected = listOf(Rune.BER, Rune.JAH), actual = state.runes)
+        assertEquals(expected = listOf(Rune.BER, Rune.JAH), actual = state.runes.map { it.rune })
         assertEquals(expected = "11.20", actual = state.endDate)
     }
 
@@ -145,4 +188,26 @@ internal class RankingViewModelTest {
         // then
         assertEquals(expected = RankingState.Loading, actual = state)
     }
+
+    private suspend fun contentOf(
+        runes: List<String>,
+        previousRunes: List<String>,
+        runeWords: List<String>,
+        previousRuneWords: List<String>
+    ): RankingState.Content = RankingViewModel(
+        rankingRepository = RankingRepository.Fake(
+            flowOf(
+                RuneRanking(
+                    periodDays = 7,
+                    startDate = "2026-12-07",
+                    endDate = "2026-12-13",
+                    runes = runes,
+                    runeWords = runeWords,
+                    previousRunes = previousRunes,
+                    previousRuneWords = previousRuneWords
+                )
+            )
+        ),
+        context = context
+    ).rankingState.first { it is RankingState.Content } as RankingState.Content
 }
