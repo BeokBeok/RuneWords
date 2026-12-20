@@ -8,8 +8,8 @@ package com.beok.runewords.ranking.domain.model
  * @property endDate 집계 종료일(yyyy-MM-dd)
  * @property runes rune_click 이벤트의 runeName 순위
  * @property runeWords rune_words_click 이벤트의 runeWordsName 순위
- * @property previousRunes 전주의 룬 순위. 비어 있으면 전주 데이터가 없다.
- * @property previousRuneWords 전주의 룬워드 순위. 비어 있으면 전주 데이터가 없다.
+ * @property previousRunes 전주의 룬 전체 순위. 비어 있으면 전주 데이터가 없다.
+ * @property previousRuneWords 전주의 룬워드 전체 순위. 비어 있으면 전주 데이터가 없다.
  */
 internal data class RuneRanking(
     val periodDays: Int,

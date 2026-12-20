@@ -47,7 +47,7 @@ class BuildRankingTest(unittest.TestCase):
             end_date="2026-12-13",
         )
 
-    def test_adds_previous_week_and_keeps_existing_fields(self):
+    def test_adds_whole_previous_week_and_keeps_existing_fields(self):
         self.assertEqual(
             self.build([("JAH", 9), ("ist", 7), ("ber", 1)]),
             {
@@ -56,7 +56,7 @@ class BuildRankingTest(unittest.TestCase):
                 "endDate": "2026-12-13",
                 "runes": ["ber", "jah"],
                 "runeWords": ["enigma"],
-                "previousRunes": ["jah", "ist"],
+                "previousRunes": ["jah", "ist", "ber"],
                 "previousRuneWords": ["enigma", "spirit"],
             },
         )

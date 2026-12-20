@@ -2,8 +2,9 @@
 
 - rune_click(runeName), rune_words_click(runeWordsName)의 지난주(월요일~일요일) eventCount를 조회한다.
   주는 GA4 속성 시간대 기준이다. 매일 실행해 같은 주를 다시 집계하므로 실패나 GA4 처리 지연이 다음 실행에서 바로잡힌다.
-- 앱이 순위 변동을 계산하도록 그 전주의 상위 항목도 previousRunes, previousRuneWords에 넣는다.
-  빈 목록은 "전주 데이터 없음"이다. 목록이 있는데 이름이 없으면 "전주 순위권 밖"이다.
+- 앱이 순위 변동을 계산하도록 그 전주의 순위도 previousRunes, previousRuneWords에 넣는다.
+  순위권 밖에서 올라온 항목도 몇 계단인지 알 수 있게 상위 항목만 자르지 않고 전체를 넣는다.
+  빈 목록은 "전주 데이터 없음"이다. 목록이 있는데 이름이 없으면 전주에 클릭이 없었다.
 - 상위 항목만 JSON으로 만들어 Remote Config 템플릿의 `key_ranking` 파라미터 하나만 바꾼다.
 - 다른 파라미터(예: key_force_update_version)는 건드리지 않는다.
 - 값이 바뀌지 않으면 게시하지 않는다. 같은 주에는 GA4 지연 반영분이 없으면 다시 게시하지 않는다.
@@ -88,8 +89,8 @@ def previous_week(start_date):
     return (start - timedelta(days=7)).isoformat(), (start - timedelta(days=1)).isoformat()
 
 
-def top_names(rows, size):
-    """대소문자만 다른 이름은 합친다. 앱의 Rune.findByName도 대소문자를 무시한다."""
+def top_names(rows, size=None):
+    """대소문자만 다른 이름은 합친다. 앱의 Rune.findByName도 대소문자를 무시한다. size가 없으면 전체를 돌려준다."""
     counts = Counter()
     for name, count in rows:
         name = name.strip().lower()
@@ -116,8 +117,8 @@ def build_ranking(
         "endDate": end_date,
         "runes": top_names(rune_rows, size),
         "runeWords": top_names(rune_words_rows, size),
-        "previousRunes": top_names(previous_rune_rows, size),
-        "previousRuneWords": top_names(previous_rune_words_rows, size),
+        "previousRunes": top_names(previous_rune_rows),
+        "previousRuneWords": top_names(previous_rune_words_rows),
     }
 
 

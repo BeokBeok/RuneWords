@@ -91,30 +91,28 @@ internal class RankingComponentsTest {
         val runes = persistentListOf(
             RankingRuneItem(Rune.EL, RankChange.Up(3)),
             RankingRuneItem(Rune.ZOD, RankChange.Down(1)),
-            RankingRuneItem(Rune.ELD, RankChange.Same),
-            RankingRuneItem(Rune.UM, RankChange.New)
+            RankingRuneItem(Rune.ELD, RankChange.Same)
         )
         composeRule.setContent { RuneRankingRow(runes = runes, onRuneClick = {}) }
 
         listOf(
             context.getString(R.string.ranking_change_up_description, 3),
             context.getString(R.string.ranking_change_down_description, 1),
-            context.getString(R.string.ranking_change_same_description),
-            context.getString(R.string.ranking_change_new_description)
+            context.getString(R.string.ranking_change_same_description)
         ).forEach { composeRule.onNodeWithContentDescription(it).assertExists() }
     }
 
     @Test
     fun `룬워드 카드는_변동이 있는 항목에만 변동을 표시한다`() {
         val runeWords = persistentListOf(
-            RankingRuneWordItem("Steel", R.string.ranking_title, RankChange.New),
+            RankingRuneWordItem("Steel", R.string.ranking_title, RankChange.Up(4)),
             RankingRuneWordItem("Spirit", R.string.ranking_runes)
         )
         composeRule.setContent { RuneWordRankingList(runeWords = runeWords, onRuneWordClick = {}) }
 
         // 변동이 없는 카드까지 표시하면 노드가 2개가 되어 실패한다.
-        val new = context.getString(R.string.ranking_change_new_description)
-        composeRule.onNodeWithContentDescription(new).assertExists()
+        val up = context.getString(R.string.ranking_change_up_description, 4)
+        composeRule.onNodeWithContentDescription(up).assertExists()
     }
 
     @Test

@@ -63,33 +63,35 @@ internal class RankingViewModelTest {
     }
 
     @Test
-    fun `전주 순위와 비교해_상승 하락 유지 신규를 구분합니다`() = runTest {
+    fun `전주 순위와 비교해_상승 하락 유지를 구분합니다`() = runTest {
         // when
         val state = contentOf(
-            runes = listOf("ber", "jah", "ist", "um"),
-            previousRunes = listOf("JAH", "unknown_rune", "lo", "IST", "ber"),
-            runeWords = listOf("enigma", "spirit"),
+            runes = listOf("ber", "jah", "ist", "um", "el"),
+            previousRunes = listOf("JAH", "unknown_rune", "lo", "IST", "ber", "el", "um"),
+            runeWords = listOf("spirit", "enigma"),
             previousRuneWords = listOf("unknown_rune_word", "enigma")
         )
 
-        // then: 앱이 모르는 이름을 뺀 전주 순위는 jah, lo, ist, ber 입니다.
+        // then: 앱이 모르는 이름을 뺀 전주 순위는 jah, lo, ist, ber, el, um 입니다.
         assertEquals(
             expected = listOf(
                 RankChange.Up(3),
                 RankChange.Down(1),
                 RankChange.Same,
-                RankChange.New
+                RankChange.Up(2),
+                RankChange.Same
             ),
             actual = state.runes.map { it.change }
         )
+        // 전주에 없던 spirit은 마지막 순위 다음인 2위로 봅니다.
         assertEquals(
-            expected = listOf(RankChange.Same, RankChange.New),
+            expected = listOf(RankChange.Up(1), RankChange.Down(1)),
             actual = state.runeWords.map { it.change }
         )
     }
 
     @Test
-    fun `전주 데이터가 없는 구역은_신규가 아니라 변동 없이 표시합니다`() = runTest {
+    fun `전주 데이터가 없는 구역은_변동 없이 표시합니다`() = runTest {
         // when
         val state = contentOf(
             runes = listOf("ber", "jah"),
@@ -100,7 +102,10 @@ internal class RankingViewModelTest {
 
         // then
         assertEquals(expected = listOf(null, null), actual = state.runes.map { it.change })
-        assertEquals(expected = listOf(RankChange.New), actual = state.runeWords.map { it.change })
+        assertEquals(
+            expected = listOf(RankChange.Up(1)),
+            actual = state.runeWords.map { it.change }
+        )
     }
 
     @Test

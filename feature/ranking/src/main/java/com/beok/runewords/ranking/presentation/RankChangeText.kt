@@ -40,11 +40,6 @@ internal fun RankChangeText(change: RankChange, modifier: Modifier = Modifier) {
             text = stringResource(id = R.string.ranking_change_same)
             description = stringResource(id = R.string.ranking_change_same_description)
         }
-
-        RankChange.New -> {
-            text = stringResource(id = R.string.ranking_change_new)
-            description = stringResource(id = R.string.ranking_change_new_description)
-        }
     }
     // ▲▼는 대체 글꼴로 그려져 줄이 더 높다. 높이를 고정해야 룬 칸들이 같은 높이에 놓인다.
     val height = with(LocalDensity.current) { ChangeHeight.toDp() }
@@ -68,7 +63,7 @@ private fun RankChange.color(): Color {
     return when (this) {
         is RankChange.Up -> if (isDark) Color(0xFFFF8A80) else Color(0xFFC62828)
         is RankChange.Down -> if (isDark) Color(0xFF82B1FF) else Color(0xFF1565C0)
-        RankChange.Same, RankChange.New -> Color.Unspecified
+        RankChange.Same -> Color.Unspecified
     }
 }
 
