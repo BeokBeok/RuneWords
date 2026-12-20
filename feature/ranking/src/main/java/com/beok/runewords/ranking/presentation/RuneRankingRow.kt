@@ -50,7 +50,7 @@ internal fun RuneRankingRow(runes: ImmutableList<RankingRuneItem>, onRuneClick: 
     }
 }
 
-/** 순위 아이콘과 변동은 칸 밖 위에 둔다. 칸 안의 숫자는 홈 격자처럼 룬 번호만 뜻한다. */
+/** 순위 아이콘은 칸 밖 위에, 변동은 칸 밖 아래에 둔다. 칸 안의 숫자는 홈 격자처럼 룬 번호만 뜻한다. */
 @Composable
 private fun RuneRankingCell(
     rank: Int,
@@ -63,9 +63,6 @@ private fun RuneRankingCell(
     val interactionSource = remember { MutableInteractionSource() }
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         RankIcon(rank = rank, modifier = Modifier.padding(bottom = 4.dp))
-        item.change?.let {
-            RankChangeText(change = it, modifier = Modifier.padding(bottom = 4.dp))
-        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -103,6 +100,9 @@ private fun RuneRankingCell(
                     maxLines = 1
                 )
             }
+        }
+        item.change?.let {
+            RankChangeText(change = it, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
