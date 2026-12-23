@@ -67,7 +67,8 @@ jobs:
           set -euo pipefail
           keystore="$RUNNER_TEMP/signingKey.jks"
           trap 'rm -f "$keystore"' EXIT
-          base64 --decode <<< "$SIGNING_KEY" > "$keystore"
+          # macOS base64는 시크릿에 섞인 base64 외 문자에서 실패한다. Node는 무시한다.
+          node -e 'process.stdout.write(Buffer.from(process.env.SIGNING_KEY, "base64"))' > "$keystore"
           jarsigner -keystore "$keystore" -storepass:env KEY_STORE_PASSWORD -keypass:env KEY_PASSWORD \
             app/build/outputs/bundle/release/app-release.aab "$ALIAS"
 
