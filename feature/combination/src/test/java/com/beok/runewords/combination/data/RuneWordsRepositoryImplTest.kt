@@ -25,14 +25,24 @@ internal class RuneWordsRepositoryImplTest {
     private val rune = "zod"
     private val remoteResponse = listOf(
         RuneWordsResponse(name = "breath_of_the_dying"),
-        RuneWordsResponse(name = "obsession"),
+        RuneWordsResponse(
+            name = "obsession",
+            rune_combination = listOf("zod", "ist", "lem", "lum", "io", "nef"),
+            type = listOf("staves"),
+            level_limit = 69
+        ),
         RuneWordsResponse(name = "mosaic", mode = "standard"),
         RuneWordsResponse(name = "hustle", mode = "ladder"),
         RuneWordsResponse(name = "unknown_mode", mode = "hardcore")
     )
     private val remoteRuneWords = listOf(
         RuneWords(name = "breath_of_the_dying"),
-        RuneWords(name = "obsession"),
+        RuneWords(
+            name = "obsession",
+            runeCombination = listOf("zod", "ist", "lem", "lum", "io", "nef"),
+            type = listOf("staves"),
+            levelLimit = 69
+        ),
         RuneWords(name = "mosaic", mode = GameMode.STANDARD),
         RuneWords(name = "hustle", mode = GameMode.LADDER),
         RuneWords(name = "unknown_mode")

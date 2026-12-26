@@ -1,13 +1,12 @@
 package com.beok.runewords.combination.presentation
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,14 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
@@ -107,6 +104,7 @@ internal fun CombinationRoute(
     ) { contentPadding ->
         Box(modifier = Modifier.padding(contentPadding)) {
             CombinationBody(
+                rune = rune,
                 state = state,
                 filter = filter,
                 activeKeys = activeKeys,
@@ -156,6 +154,7 @@ private fun rememberOptionFilter(runeWords: List<RuneWordsItem>?): OptionFilter?
 
 @Composable
 private fun CombinationBody(
+    rune: Rune,
     state: CombinationState,
     filter: OptionFilter?,
     activeKeys: Set<String>,
@@ -174,6 +173,7 @@ private fun CombinationBody(
                     )
                 }
                 CombinationContent(
+                    rune = rune,
                     runeWords = state.value
                         .filter { matching == null || it.name in matching }
                         .toImmutableList(),
@@ -196,52 +196,33 @@ private const val GameModeLegendKey = "game_mode_legend"
 
 @Composable
 private fun CombinationContent(
+    rune: Rune,
     runeWords: ImmutableList<RuneWordsItem>,
     tagsOf: @Composable (RuneWordsItem) -> List<String>,
     onRuneWordClick: (String) -> Unit
 ) {
     val tracking = LocalTracker.current
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         if (runeWords.any { it.mode != GameMode.ALL }) {
             item(key = GameModeLegendKey) { GameModeLegend() }
         }
         items(items = runeWords, key = RuneWordsItem::name) { item ->
-            val name = stringResource(id = item.nameResourceID)
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        onRuneWordClick(item.name)
-                        tracking.logEvent(
-                            name = TrackingConstants.Rune.WORDS_CLICK,
-                            bundle = bundleOf(
-                                TrackingConstants.Params.RUNE_WORDS_NAME to item.name
-                            )
-                        )
-                    }
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 16.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    GameModeIcon(mode = item.mode)
-                    Text(
-                        text = name,
-                        color = MaterialTheme.colorScheme.primary
+            RuneWordCard(
+                item = item,
+                selectedRune = rune,
+                tags = tagsOf(item),
+                onClick = {
+                    onRuneWordClick(item.name)
+                    tracking.logEvent(
+                        name = TrackingConstants.Rune.WORDS_CLICK,
+                        bundle = bundleOf(TrackingConstants.Params.RUNE_WORDS_NAME to item.name)
                     )
                 }
-                RuneWordsTags(tags = tagsOf(item))
-                HorizontalDivider(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp)
-                )
-            }
+            )
         }
     }
 }
@@ -334,31 +315,6 @@ private fun ActiveFilterRow(
                         modifier = Modifier.size(InputChipDefaults.IconSize)
                     )
                 }
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RuneWordsTags(tags: List<String>) {
-    if (tags.isEmpty()) return
-    FlowRow(
-        modifier = Modifier.padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        tags.forEach { tag ->
-            Text(
-                text = tag,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier
-                    .background(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                    .padding(horizontal = 8.dp, vertical = 2.dp)
             )
         }
     }
