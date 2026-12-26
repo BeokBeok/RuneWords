@@ -3,6 +3,7 @@ package com.beok.runewords.detail.data.model
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.beok.runewords.common.model.GameMode
 import com.beok.runewords.common.util.DataToDomainMapper
 import com.beok.runewords.detail.domain.model.RuneWordsDetail
 
@@ -18,14 +19,17 @@ internal data class RuneWordsDetailTable constructor(
     @ColumnInfo(name = "option")
     val option: String,
     @ColumnInfo(name = "levelLimit")
-    val levelLimit: Int
+    val levelLimit: Int,
+    @ColumnInfo(name = "mode", defaultValue = "ALL")
+    val mode: GameMode = GameMode.ALL
 ) : DataToDomainMapper<RuneWordsDetail> {
     override fun toDomain(): RuneWordsDetail = RuneWordsDetail(
         name = name,
         runeCombination = runeCombination,
         type = type,
         option = option,
-        levelLimit = levelLimit
+        levelLimit = levelLimit,
+        mode = mode
     )
 
     companion object {
@@ -35,7 +39,8 @@ internal data class RuneWordsDetailTable constructor(
                 runeCombination = runeWordsDetail.runeCombination,
                 type = runeWordsDetail.type,
                 option = runeWordsDetail.option,
-                levelLimit = runeWordsDetail.levelLimit
+                levelLimit = runeWordsDetail.levelLimit,
+                mode = runeWordsDetail.mode
             )
     }
 }

@@ -1,6 +1,6 @@
 package com.beok.runewords.combination.data.model
 
-import com.beok.runewords.combination.domain.model.GameMode
+import com.beok.runewords.common.model.GameMode
 import com.beok.runewords.combination.domain.model.RuneWords
 import com.beok.runewords.common.util.DataToDomainMapper
 import kotlinx.serialization.Serializable

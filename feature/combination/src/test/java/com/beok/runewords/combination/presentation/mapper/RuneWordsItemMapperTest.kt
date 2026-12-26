@@ -1,7 +1,7 @@
 package com.beok.runewords.combination.presentation.mapper
 
 import android.content.Context
-import com.beok.runewords.combination.domain.model.GameMode
+import com.beok.runewords.common.model.GameMode
 import com.beok.runewords.combination.domain.model.RuneWords
 import com.beok.runewords.combination.presentation.model.RuneWordsItem
 import io.mockk.every

@@ -2,7 +2,7 @@ package com.beok.runewords.combination.presentation.model
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
-import com.beok.runewords.combination.domain.model.GameMode
+import com.beok.runewords.common.model.GameMode
 
 @Immutable
 internal data class RuneWordsItem(

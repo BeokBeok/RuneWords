@@ -2,6 +2,8 @@
 <resources>
     <string name="detail_back">뒤로</string>
     <string name="detail_level">레벨 %d</string>
+    <string name="detail_craftable_standard">스탠다드 제작 가능</string>
+    <string name="detail_craftable_ladder">래더 제작 가능</string>
     <string name="title_simulation">제작 시뮬레이션</string>
     <string name="simulation_guide">룬을 순서대로 탭하세요.</string>
     <string name="simulation_failed">룬 순서가 달라 룬워드가 만들어지지 않았습니다.</string>

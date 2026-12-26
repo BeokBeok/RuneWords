@@ -21,6 +21,7 @@ internal class RuneWordsItemMapper @Inject constructor(
             .map(context::resourceIDByName)
             .filter { it > 0 },
         optionSections = RuneWordOptionCatalog.find(runeWordsDetail.name).orEmpty(),
-        levelLimit = runeWordsDetail.levelLimit
+        levelLimit = runeWordsDetail.levelLimit,
+        mode = runeWordsDetail.mode
     )
 }

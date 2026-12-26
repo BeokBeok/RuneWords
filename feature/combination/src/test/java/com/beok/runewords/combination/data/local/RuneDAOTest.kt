@@ -4,7 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.beok.runewords.combination.data.model.RuneTable
 import com.beok.runewords.combination.data.model.RuneWordsCache
-import com.beok.runewords.combination.domain.model.GameMode
+import com.beok.runewords.common.model.GameMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After

@@ -5,7 +5,7 @@ import com.beok.runewords.combination.data.model.RuneTable
 import com.beok.runewords.combination.data.model.RuneWordsCache
 import com.beok.runewords.combination.data.model.RuneWordsResponse
 import com.beok.runewords.combination.data.remote.RuneWordsRemoteDataSource
-import com.beok.runewords.combination.domain.model.GameMode
+import com.beok.runewords.common.model.GameMode
 import com.beok.runewords.combination.domain.model.RuneWords
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

@@ -25,6 +25,7 @@ internal class DatabaseModule {
             klass = RuneWordsDetailDatabase::class.java,
             name = "detail.db"
         )
+        .addMigrations(RuneWordsDetailDatabase.MIGRATION_1_2)
         .build()
 
     @Provides

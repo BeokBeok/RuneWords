@@ -2,6 +2,8 @@
 <resources>
     <string name="detail_back">Back</string>
     <string name="detail_level">Lv. %d</string>
+    <string name="detail_craftable_standard">Craftable in Standard</string>
+    <string name="detail_craftable_ladder">Craftable in Ladder</string>
     <string name="title_simulation">Crafting simulation</string>
     <string name="simulation_guide">Tap each rune in order.</string>
     <string name="simulation_failed">The rune order is wrong. No rune word was made.</string>
