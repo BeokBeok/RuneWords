@@ -11,6 +11,7 @@ Diablo 2 룬과 룬워드 정보를 보여주는 Android 앱입니다.
 - **룬워드 조합**: 룬을 선택하면 그 룬이 들어가는 룬워드 목록을 보여줍니다.
 - **룬워드 상세**: 룬워드의 필요 룬, 장착 가능 아이템, 옵션을 보여줍니다. 스탠다드/래더 전용 여부도 표시합니다.
 - **랭킹**: 최근 기간 동안 많이 조회된 룬과 룬워드를 보여줍니다.
+- **래더 시즌 알림**: 래더 시즌이 시작되기 전날과 당일에 푸시 알림을 보냅니다. 알림 설정 화면에서 켭니다.
 - **App Links**: 링크로 룬워드 조합 화면과 룬워드 상세 화면을 바로 엽니다.
 
 ## 모듈 구조
@@ -21,15 +22,16 @@ graph TD
     app --> combination[":feature:combination"]
     app --> detail[":feature:detail"]
     app --> ranking[":feature:ranking"]
+    app --> notification[":feature:notification"]
     app -. baselineProfile .-> benchmark[":benchmark"]
-    home & info & combination & detail & ranking --> resource[":common:resource"]
-    home & info & combination & detail & ranking --> model[":common:model"]
-    home & info & combination & detail & ranking --> tracking[":tracking"]
+    home & info & combination & detail & ranking & notification --> resource[":common:resource"]
+    home & info & combination & detail & ranking & notification --> model[":common:model"]
+    home & info & combination & detail & ranking & notification --> tracking[":tracking"]
     combination & detail --> option[":common:option"]
     resource --> model
     app --> resource
     app --> tracking
-    app & combination & detail & ranking -. test .-> fixture[":test:fixture"]
+    app & combination & detail & ranking & notification -. test .-> fixture[":test:fixture"]
 ```
 
 | 모듈 | 역할 |
@@ -40,6 +42,7 @@ graph TD
 | `:feature:combination` | 룬별 룬워드 목록 화면 |
 | `:feature:detail` | 룬워드 상세 화면 |
 | `:feature:ranking` | 룬/룬워드 랭킹 화면 |
+| `:feature:notification` | 래더 시즌 푸시 알림, 알림 설정 화면, 홈 제안 카드 |
 | `:common:model` | 룬 모델, Result 등 공통 모델 (순수 Kotlin) |
 | `:common:resource` | 룬 이름·아이콘·옵션 리소스 연결, drawable, strings, themes |
 | `:common:option` | 룬워드 옵션 정의, 옵션 문구, 옵션 필터 칩 이름 |
@@ -55,6 +58,6 @@ graph TD
 - **DI**: Hilt
 - **비동기**: Kotlin Coroutines
 - **데이터**: Cloud Firestore, Firebase Remote Config, Room, kotlinx.serialization
-- **Firebase**: Analytics, Crashlytics, Performance, App Check (Play Integrity)
+- **Firebase**: Analytics, Crashlytics, Performance, App Check (Play Integrity), Cloud Messaging
 - **성능**: Baseline Profile, Macrobenchmark
 - **테스트/품질**: JUnit 5, MockK, AssertJ, Robolectric, Compose UI Test, Konsist, detekt, ktlint, JaCoCo

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 화면 언어와 알림 언어를 맞추려고 FCM 토픽 이름을 언어별 리소스에 둔다. -->
+    <string name="notification_topic">ladder_season_en</string>
+    <string name="notification_title">Notifications</string>
+    <string name="notification_back">Back</string>
+    <string name="notification_season">Ladder season</string>
+    <string name="notification_season_description">Notifies you the day before a season starts and when it starts.</string>
+    <string name="notification_enabled">Notifications are on.</string>
+    <string name="notification_disabled">Notifications are off.</string>
+    <string name="notification_permission_denied">Allow the permission to get notifications.</string>
+    <string name="notification_app_blocked">Notifications are turned off in device settings.</string>
+    <string name="notification_channel_blocked">Ladder season notifications are turned off in device settings.</string>
+    <string name="notification_open_settings">Open settings</string>
+    <string name="notification_suggestion">Want to know when a new ladder season starts?</string>
+    <string name="notification_suggestion_accept">Notify me</string>
+    <string name="notification_suggestion_dismiss">No thanks</string>
+</resources>

@@ -27,6 +27,7 @@ import com.beok.runewords.inapp.presentation.InAppUpdateContract
 import com.beok.runewords.inapp.presentation.InAppUpdateViewModel
 import com.beok.runewords.inapp.presentation.UpdateRequiredScreen
 import com.beok.runewords.navigation.RuneWordsNavHost
+import com.beok.runewords.notification.domain.SeasonNotificationRepository
 import com.beok.runewords.tracking.LocalTracker
 import com.beok.runewords.tracking.Tracking
 import com.beok.runewords.ui.RuneWordsTheme
@@ -53,6 +54,9 @@ internal class RuneWordsActivity : ComponentActivity() {
 
     @Inject
     lateinit var interstitialAdManager: InterstitialAdManager
+
+    @Inject
+    lateinit var seasonNotificationRepository: SeasonNotificationRepository
 
     private val inAppUpdateViewModel by viewModels<InAppUpdateViewModel>()
 
@@ -83,6 +87,7 @@ internal class RuneWordsActivity : ComponentActivity() {
             inAppUpdateViewModel.state.value == InAppUpdateContract.State.Checking
         }
         interstitialAdManager.preload()
+        seasonNotificationRepository.syncTopic()
         refreshAppUpdateType()
         handleEffect()
         showContent()
@@ -105,6 +110,7 @@ internal class RuneWordsActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalTracker provides tracking) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         RuneWordsNavHost(
+                            seasonNotificationRepository = seasonNotificationRepository,
                             showReviewWriteForm = ::showReviewWriteForm,
                             showInterstitial = ::showInterstitial
                         )

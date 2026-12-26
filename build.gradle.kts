@@ -62,5 +62,10 @@ dependencyAnalysis {
                 exclude(":tracking")
             }
         }
+        project(":feature:notification") {
+            onUnusedDependencies {
+                exclude(":tracking", ":common:model")
+            }
+        }
     }
 }
