@@ -1,2 +1,4 @@
-[ver 3.16.0]
-- Rankings now show the change from the previous week: ▲ up, ▼ down, – same rank.
+[ver 3.17.0]
+- The rune word list now shows the required runes, sockets, item types, and level, sorted from the lowest level.
+- Rune words now show whether they can be made in Ladder or Standard.
+- Added ladder season start notifications. Turn them on from the bell icon on the home screen.
