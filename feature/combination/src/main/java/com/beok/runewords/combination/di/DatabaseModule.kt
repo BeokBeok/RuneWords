@@ -23,7 +23,7 @@ internal class DatabaseModule {
             klass = RuneDatabase::class.java,
             name = "rune.db"
         )
-        .addMigrations(RuneDatabase.MIGRATION_1_2)
+        .addMigrations(RuneDatabase.MIGRATION_1_2, RuneDatabase.MIGRATION_2_3)
         .build()
 
     @Provides

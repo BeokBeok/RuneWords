@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="standard_only">[스탠] %s</string>
-    <string name="ladder_only">[레더] %s</string>
+    <string name="standard_only">스탠 전용</string>
+    <string name="ladder_only">래더 전용</string>
+    <string name="rune_word_level">레벨 %d</string>
+    <string name="rune_word_sockets">%d소켓</string>
     <string name="option_filter_open">옵션 필터</string>
     <string name="option_filter_title">옵션으로 찾기</string>
     <string name="option_filter_reset">초기화</string>

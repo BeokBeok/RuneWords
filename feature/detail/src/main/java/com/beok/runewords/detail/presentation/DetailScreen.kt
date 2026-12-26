@@ -8,6 +8,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +51,7 @@ import androidx.core.os.bundleOf
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.beok.runewords.common.model.GameMode
 import com.beok.runewords.common.model.Rune
 import com.beok.runewords.common.option.FormattedOptionSection
 import com.beok.runewords.common.resource.iconResourceID
@@ -155,21 +158,29 @@ private fun BannerAd(modifier: Modifier = Modifier) {
     }
 }
 
-/** 이름, 종류와 레벨 태그, 룬 조합을 한 카드에 모은다. 룬 칸은 홈과 같은 등급 색을 쓴다. */
+/** 이름, 종류와 레벨과 제작 가능 모드 태그, 룬 조합을 한 카드에 모은다. 룬 칸은 홈과 같은 등급 색을 쓴다. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RuneWordsHeader(info: RuneWordsItem, onRuneClick: (String) -> Unit) {
+internal fun RuneWordsHeader(info: RuneWordsItem, onRuneClick: (String) -> Unit) {
     if (info.nameResourceID > 0) {
         Text(
             text = stringResource(id = info.nameResourceID),
             style = MaterialTheme.typography.headlineSmall
         )
     }
-    Row(
+    FlowRow(
         modifier = Modifier.padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         info.typeResourceIDs.forEach { Tag(text = stringResource(id = it)) }
         Tag(text = stringResource(id = R.string.detail_level, info.levelLimit))
+        if (info.mode != GameMode.LADDER) {
+            Tag(text = stringResource(id = R.string.detail_craftable_standard))
+        }
+        if (info.mode != GameMode.STANDARD) {
+            Tag(text = stringResource(id = R.string.detail_craftable_ladder))
+        }
     }
     Row(
         modifier = Modifier
