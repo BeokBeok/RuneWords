@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_topic">ladder_season_ko</string>
+    <string name="notification_title">알림</string>
+    <string name="notification_back">뒤로</string>
+    <string name="notification_season">래더 시즌</string>
+    <string name="notification_season_description">시즌 시작 전날과 당일에 알립니다.</string>
+    <string name="notification_enabled">알림을 켰습니다.</string>
+    <string name="notification_disabled">알림을 껐습니다.</string>
+    <string name="notification_permission_denied">알림을 받으려면 권한을 허용해야 합니다.</string>
+    <string name="notification_app_blocked">기기 설정에서 알림이 꺼져 있습니다.</string>
+    <string name="notification_channel_blocked">기기 설정에서 래더 시즌 알림이 꺼져 있습니다.</string>
+    <string name="notification_open_settings">설정 열기</string>
+    <string name="notification_suggestion">새 래더 시즌이 시작되면 알려 드릴까요?</string>
+    <string name="notification_suggestion_accept">알림 받기</string>
+    <string name="notification_suggestion_dismiss">괜찮아요</string>
+</resources>

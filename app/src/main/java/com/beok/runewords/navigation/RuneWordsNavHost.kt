@@ -1,8 +1,15 @@
 package com.beok.runewords.navigation
 
+import android.content.Intent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.core.util.Consumer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -17,6 +24,10 @@ import com.beok.runewords.home.presentation.navigation.homeScreen
 import com.beok.runewords.info.presentation.navigation.RuneInfo
 import com.beok.runewords.info.presentation.navigation.navigateToRuneInfo
 import com.beok.runewords.info.presentation.navigation.runeInfoScreen
+import com.beok.runewords.notification.domain.SeasonNotificationRepository
+import com.beok.runewords.notification.presentation.SeasonSuggestionCard
+import com.beok.runewords.notification.presentation.navigation.navigateToNotification
+import com.beok.runewords.notification.presentation.navigation.notificationScreen
 import com.beok.runewords.ranking.presentation.navigation.navigateToRanking
 import com.beok.runewords.ranking.presentation.navigation.rankingScreen
 
@@ -28,12 +39,15 @@ private val replaceRuneInfo = navOptions { popUpTo<RuneInfo> { inclusive = true 
 fun RuneWordsNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: Any = Home,
+    seasonNotificationRepository: SeasonNotificationRepository,
     showReviewWriteForm: () -> Unit,
     showInterstitial: (onFinished: () -> Unit) -> Unit
 ) {
     val onRuneWordClick: (String) -> Unit = { runeWordName ->
+        seasonNotificationRepository.recordDetailView()
         showInterstitial { navController.navigateToDetail(runeWordName) }
     }
+    HandleNewIntent(navController = navController)
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -57,10 +71,8 @@ fun RuneWordsNavHost(
             slideOutOfContainer(SlideDirection.End, tween(TransitionDurationMillis))
         }
     ) {
-        homeScreen(
-            onRuneClick = navController::navigateToCombination,
-            onRankingClick = navController::navigateToRanking
-        )
+        homeWithSuggestion(navController, seasonNotificationRepository)
+        notificationScreen(onBackClick = { navController.popBackStack() })
         rankingScreen(
             onBackClick = { navController.popBackStack() },
             onRuneClick = navController::navigateToCombination,
@@ -89,5 +101,37 @@ fun RuneWordsNavHost(
                 }
             }
         )
+    }
+}
+
+private fun NavGraphBuilder.homeWithSuggestion(
+    navController: NavHostController,
+    seasonNotificationRepository: SeasonNotificationRepository
+) {
+    homeScreen(
+        onRuneClick = navController::navigateToCombination,
+        onRankingClick = navController::navigateToRanking,
+        onNotificationClick = { navController.navigateToNotification() },
+        isSuggestionVisible = {
+            seasonNotificationRepository.settings.collectAsStateWithLifecycle()
+                .value.isSuggestionVisible
+        },
+        suggestionCard = {
+            SeasonSuggestionCard(
+                onAcceptClick = { navController.navigateToNotification(enable = true) },
+                onDismissClick = seasonNotificationRepository::dismissSuggestion
+            )
+        }
+    )
+}
+
+/** Activity가 singleTop이라 앱이 켜져 있을 때 누른 App Links는 onNewIntent로 온다. */
+@Composable
+private fun HandleNewIntent(navController: NavHostController) {
+    val activity = LocalActivity.current as? ComponentActivity ?: return
+    DisposableEffect(activity, navController) {
+        val listener = Consumer<Intent> { navController.handleDeepLink(it) }
+        activity.addOnNewIntentListener(listener)
+        onDispose { activity.removeOnNewIntentListener(listener) }
     }
 }

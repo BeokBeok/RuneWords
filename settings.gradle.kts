@@ -37,6 +37,7 @@ include(
     ":feature:detail",
     ":feature:info",
     ":feature:ranking",
+    ":feature:notification",
     ":benchmark",
     ":tracking",
     ":test:fixture",

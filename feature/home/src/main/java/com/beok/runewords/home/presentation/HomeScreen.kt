@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.bundleOf
 import com.beok.runewords.common.model.Rune
+import com.beok.runewords.common.resource.R as ResourceR
 import com.beok.runewords.common.resource.iconResourceID
 import com.beok.runewords.common.resource.nameResourceID
 import com.beok.runewords.common.resource.number
@@ -60,22 +61,32 @@ import com.beok.runewords.tracking.TrackingConstants
 internal fun HomeScreen(
     onRuneClick: (String) -> Unit,
     onRankingClick: () -> Unit,
+    onNotificationClick: () -> Unit,
+    isSuggestionVisible: Boolean,
+    suggestionCard: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { HomeTopBar(onRankingClick = onRankingClick) }
+        topBar = {
+            HomeTopBar(
+                onRankingClick = onRankingClick,
+                onNotificationClick = onNotificationClick
+            )
+        }
     ) { contentPadding ->
         HomeContent(
             modifier = Modifier.padding(contentPadding),
-            onRuneClick = onRuneClick
+            onRuneClick = onRuneClick,
+            isSuggestionVisible = isSuggestionVisible,
+            suggestionCard = suggestionCard
         )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeTopBar(onRankingClick: () -> Unit) {
+private fun HomeTopBar(onRankingClick: () -> Unit, onNotificationClick: () -> Unit) {
     TopAppBar(
         title = {
             Text(
@@ -85,6 +96,13 @@ private fun HomeTopBar(onRankingClick: () -> Unit) {
             )
         },
         actions = {
+            IconButton(onClick = onNotificationClick) {
+                Icon(
+                    painter = painterResource(id = ResourceR.drawable.ic_notifications),
+                    contentDescription = stringResource(id = R.string.home_notification),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
             RankingAction(onRankingClick = onRankingClick)
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -128,7 +146,12 @@ private const val KeyRecentRunes = "recent_runes"
 private const val RecentRuneCount = 3
 
 @Composable
-private fun HomeContent(modifier: Modifier, onRuneClick: (String) -> Unit) {
+private fun HomeContent(
+    modifier: Modifier,
+    onRuneClick: (String) -> Unit,
+    isSuggestionVisible: Boolean,
+    suggestionCard: @Composable () -> Unit
+) {
     val tracking = LocalTracker.current
     val context = LocalContext.current
     val preferences =
@@ -158,6 +181,9 @@ private fun HomeContent(modifier: Modifier, onRuneClick: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
+        if (isSuggestionVisible) {
+            item(span = { GridItemSpan(maxLineSpan) }) { suggestionCard() }
+        }
         if (recentRunes.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 RecentRunes(runes = recentRunes, onClick = onClick)

@@ -48,6 +48,7 @@ dependencies {
     implementation(project(":feature:detail"))
     implementation(project(":feature:info"))
     implementation(project(":feature:ranking"))
+    implementation(project(":feature:notification"))
 
     implementation(libs.bundles.compose)
     implementation(libs.activity.compose)

@@ -2,7 +2,11 @@ package com.beok.runewords.home.presentation
 
 import android.content.Context
 import android.os.Bundle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -30,6 +34,8 @@ internal class HomeScreenTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val clickedRunes = mutableListOf<String>()
     private var rankingClickCount = 0
+    private var notificationClickCount = 0
+    private var isSuggestionVisible by mutableStateOf(false)
     private val events = mutableListOf<Pair<String, Bundle?>>()
 
     @Before
@@ -47,7 +53,10 @@ internal class HomeScreenTest {
             ) {
                 HomeScreen(
                     onRuneClick = clickedRunes::add,
-                    onRankingClick = { rankingClickCount++ }
+                    onRankingClick = { rankingClickCount++ },
+                    onNotificationClick = { notificationClickCount++ },
+                    isSuggestionVisible = isSuggestionVisible,
+                    suggestionCard = { Text(text = SUGGESTION) }
                 )
             }
         }
@@ -72,5 +81,27 @@ internal class HomeScreenTest {
         ).performClick()
 
         assertEquals(1, rankingClickCount)
+    }
+
+    @Test
+    fun `종 아이콘을 누르면_알림 설정 화면으로 이동한다`() {
+        composeRule.onNodeWithContentDescription(
+            context.getString(R.string.home_notification)
+        ).performClick()
+
+        assertEquals(1, notificationClickCount)
+    }
+
+    @Test
+    fun `제안 카드는_보여줄 때만 나타난다`() {
+        composeRule.onNodeWithText(SUGGESTION).assertDoesNotExist()
+
+        isSuggestionVisible = true
+
+        composeRule.onNodeWithText(SUGGESTION).assertExists()
+    }
+
+    private companion object {
+        private const val SUGGESTION = "suggestion"
     }
 }
