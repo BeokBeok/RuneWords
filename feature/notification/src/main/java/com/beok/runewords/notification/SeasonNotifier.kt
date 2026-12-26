@@ -31,12 +31,13 @@ internal class SeasonNotifier @Inject constructor(
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
 
+    /** 화면 위 배너로 띄우려고 HIGH로 만든다. 이미 만든 채널의 중요도는 앱이 올릴 수 없다. */
     fun createChannel() {
         manager.createNotificationChannel(
             NotificationChannel(
                 channelId,
                 context.getString(R.string.notification_season),
-                NotificationManager.IMPORTANCE_DEFAULT
+                NotificationManager.IMPORTANCE_HIGH
             )
         )
     }

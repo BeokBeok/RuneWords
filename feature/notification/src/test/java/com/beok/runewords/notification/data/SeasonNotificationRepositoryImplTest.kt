@@ -38,6 +38,7 @@ internal class SeasonNotificationRepositoryImplTest {
         val channel = context.getSystemService(NotificationManager::class.java)
             .getNotificationChannel("ladder_season")
         assertEquals("래더 시즌", channel.name)
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.importance)
     }
 
     @Test
