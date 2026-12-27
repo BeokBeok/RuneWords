@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.core.util.Consumer
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,14 +51,16 @@ fun RuneWordsNavHost(
     isPrivacyOptionsRequired: StateFlow<Boolean>,
     onPrivacyOptionsClick: () -> Unit,
     showReviewWriteForm: () -> Unit,
-    showInterstitial: (onFinished: () -> Unit) -> Unit
+    onDetailEnter: () -> Unit,
+    onDetailReturn: () -> Unit
 ) {
     val onRuneWordClick: (String) -> Unit = { runeWordName ->
         seasonNotificationRepository.recordDetailView()
-        showInterstitial { navController.navigateToDetail(runeWordName) }
+        navController.navigateToDetail(runeWordName)
     }
     HandleNewIntent(navController = navController)
     TrackScreenView(navController = navController)
+    ObserveDetailVisit(navController, onDetailEnter, onDetailReturn)
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -95,8 +98,7 @@ fun RuneWordsNavHost(
         )
         combinationScreen(
             onRuneInfoClick = navController::navigateToRuneInfo,
-            onRuneWordClick = onRuneWordClick,
-            showInterstitial = showInterstitial
+            onRuneWordClick = onRuneWordClick
         )
         runeInfoScreen(
             onBackClick = { navController.popBackStack() },
@@ -159,6 +161,24 @@ private fun HandleNewIntent(navController: NavHostController) {
         val listener = Consumer<Intent> { navController.handleDeepLink(it) }
         activity.addOnNewIntentListener(listener)
         onDispose { activity.removeOnNewIntentListener(listener) }
+    }
+}
+
+@Composable
+private fun ObserveDetailVisit(
+    navController: NavHostController,
+    onDetailEnter: () -> Unit,
+    onDetailReturn: () -> Unit
+) {
+    val currentOnDetailEnter by rememberUpdatedState(onDetailEnter)
+    val currentOnDetailReturn by rememberUpdatedState(onDetailReturn)
+    DisposableEffect(navController) {
+        val listener = DetailVisitListener(
+            onDetailEnter = { currentOnDetailEnter() },
+            onDetailReturn = { currentOnDetailReturn() }
+        )
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
     }
 }
 

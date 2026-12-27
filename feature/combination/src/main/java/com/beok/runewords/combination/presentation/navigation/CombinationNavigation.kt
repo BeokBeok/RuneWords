@@ -20,16 +20,14 @@ fun NavController.navigateToCombination(
 
 fun NavGraphBuilder.combinationScreen(
     onRuneInfoClick: (String) -> Unit,
-    onRuneWordClick: (String) -> Unit,
-    showInterstitial: (onFinished: () -> Unit) -> Unit
+    onRuneWordClick: (String) -> Unit
 ) {
     composable<Combination>(
         deepLinks = listOf(navDeepLink<Combination>(basePath = "$DeepLinkBaseUrl/rune"))
     ) {
         CombinationRoute(
             onRuneInfoClick = onRuneInfoClick,
-            onRuneWordClick = onRuneWordClick,
-            showInterstitial = showInterstitial
+            onRuneWordClick = onRuneWordClick
         )
     }
 }

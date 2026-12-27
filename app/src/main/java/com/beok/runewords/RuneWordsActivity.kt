@@ -44,7 +44,6 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.review.ReviewManagerFactory
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -94,10 +93,6 @@ internal class RuneWordsActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition {
             inAppUpdateViewModel.state.value == InAppUpdateContract.State.Checking
         }
-        lifecycleScope.launch {
-            consentManager.canRequestAds.first { it }
-            interstitialAdManager.preload()
-        }
         seasonNotificationRepository.syncTopic()
         refreshAppUpdateType()
         handleEffect()
@@ -134,7 +129,8 @@ internal class RuneWordsActivity : ComponentActivity() {
                                 consentManager.showPrivacyOptions(this@RuneWordsActivity)
                             },
                             showReviewWriteForm = ::showReviewWriteForm,
-                            showInterstitial = ::showInterstitial
+                            onDetailEnter = interstitialAdManager::preload,
+                            onDetailReturn = ::showInterstitial
                         )
                     }
                 }
@@ -142,8 +138,8 @@ internal class RuneWordsActivity : ComponentActivity() {
         }
     }
 
-    private fun showInterstitial(onFinished: () -> Unit) {
-        interstitialAdManager.showIfAllowed(activity = this, onFinished = onFinished)
+    private fun showInterstitial() {
+        interstitialAdManager.showIfAllowed(activity = this)
     }
 
     private fun refreshAppUpdateType() {
