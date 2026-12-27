@@ -2,6 +2,7 @@ package com.beok.runewords.ad
 
 import android.app.Activity
 import android.content.Context
+import android.os.SystemClock
 import androidx.core.content.edit
 import com.beok.runewords.BuildConfig
 import com.google.android.gms.ads.AdError
@@ -17,15 +18,19 @@ import javax.inject.Singleton
 
 @Singleton
 internal class InterstitialAdManager @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val consentManager: AdConsentManager
 ) {
     private val preferences by lazy {
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
     }
     private var ad: InterstitialAd? = null
+    private var loadedAtMillis = 0L
     private var isLoading = false
 
     fun preload() {
+        if (!consentManager.canRequestAds.value) return
+        discardExpiredAd()
         if (ad != null || isLoading || isShownToday()) return
         isLoading = true
         InterstitialAd.load(
@@ -41,6 +46,7 @@ internal class InterstitialAdManager @Inject constructor(
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(loaded: InterstitialAd) {
                     ad = loaded
+                    loadedAtMillis = SystemClock.elapsedRealtime()
                     isLoading = false
                 }
 
@@ -51,27 +57,25 @@ internal class InterstitialAdManager @Inject constructor(
         )
     }
 
-    fun showIfAllowed(activity: Activity, onFinished: () -> Unit) {
+    /** 준비된 광고가 있고 오늘 보여주지 않았으면 보여준다. 없으면 아무것도 하지 않는다. */
+    fun showIfAllowed(activity: Activity) {
+        discardExpiredAd()
         val current = ad
-        if (current == null || isShownToday()) {
-            preload()
-            onFinished()
-            return
-        }
+        if (current == null || isShownToday()) return
         current.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdShowedFullScreenContent() {
                 preferences.edit { putLong(KEY_LAST_SHOWN_EPOCH_DAY, today()) }
             }
 
-            override fun onAdDismissedFullScreenContent() = onFinished()
-
-            override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                preload()
-                onFinished()
-            }
+            override fun onAdFailedToShowFullScreenContent(adError: AdError) = preload()
         }
         ad = null
         current.show(activity)
+    }
+
+    /** 전면 광고는 불러오고 1시간이 지나면 만료되어 보여줄 수 없다. */
+    private fun discardExpiredAd() {
+        if (SystemClock.elapsedRealtime() - loadedAtMillis >= AD_EXPIRY_MILLIS) ad = null
     }
 
     private fun isShownToday(): Boolean =
@@ -83,5 +87,6 @@ internal class InterstitialAdManager @Inject constructor(
         private const val PREFERENCES_NAME = "interstitial_ad"
         private const val KEY_LAST_SHOWN_EPOCH_DAY = "last_shown_epoch_day"
         private const val NEVER_SHOWN = -1L
+        private const val AD_EXPIRY_MILLIS = 3_600_000L
     }
 }

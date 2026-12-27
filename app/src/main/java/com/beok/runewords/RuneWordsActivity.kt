@@ -22,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.beok.runewords.ad.AdConsentManager
 import com.beok.runewords.ad.InterstitialAdManager
 import com.beok.runewords.inapp.presentation.InAppUpdateContract
 import com.beok.runewords.inapp.presentation.InAppUpdateViewModel
@@ -51,6 +52,9 @@ internal class RuneWordsActivity : ComponentActivity() {
 
     @Inject
     lateinit var inAppUpdateManager: AppUpdateManager
+
+    @Inject
+    lateinit var adConsentManager: AdConsentManager
 
     @Inject
     lateinit var interstitialAdManager: InterstitialAdManager
@@ -86,7 +90,7 @@ internal class RuneWordsActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition {
             inAppUpdateViewModel.state.value == InAppUpdateContract.State.Checking
         }
-        interstitialAdManager.preload()
+        adConsentManager.gatherConsent(activity = this)
         seasonNotificationRepository.syncTopic()
         refreshAppUpdateType()
         handleEffect()
@@ -112,7 +116,9 @@ internal class RuneWordsActivity : ComponentActivity() {
                         RuneWordsNavHost(
                             seasonNotificationRepository = seasonNotificationRepository,
                             showReviewWriteForm = ::showReviewWriteForm,
-                            showInterstitial = ::showInterstitial
+                            adConsentManager = adConsentManager,
+                            onDetailEnter = interstitialAdManager::preload,
+                            onDetailReturn = ::showInterstitial
                         )
                     }
                 }
@@ -120,8 +126,8 @@ internal class RuneWordsActivity : ComponentActivity() {
         }
     }
 
-    private fun showInterstitial(onFinished: () -> Unit) {
-        interstitialAdManager.showIfAllowed(activity = this, onFinished = onFinished)
+    private fun showInterstitial() {
+        interstitialAdManager.showIfAllowed(activity = this)
     }
 
     private fun refreshAppUpdateType() {

@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.timber)
 
     implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
     implementation(libs.play.review.ktx)
     implementation(libs.play.update.ktx)
 
@@ -69,4 +70,7 @@ dependencies {
     baselineProfile(project(":benchmark"))
 
     testImplementation(project(":test:fixture"))
+    // 실제 NavController로 화면 이동을 검사한다. Robolectric은 JUnit4 러너라 vintage 엔진을 함께 쓴다.
+    testImplementation(libs.bundles.robolectric.test)
+    testRuntimeOnly(libs.junit.vintage.engine)
 }

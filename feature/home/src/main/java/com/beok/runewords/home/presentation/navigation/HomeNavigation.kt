@@ -10,7 +10,8 @@ fun NavGraphBuilder.homeScreen(
     onRankingClick: () -> Unit,
     onNotificationClick: () -> Unit,
     isSuggestionVisible: @Composable () -> Boolean,
-    suggestionCard: @Composable () -> Unit
+    suggestionCard: @Composable () -> Unit,
+    privacyOptions: @Composable () -> Unit
 ) {
     composable<Home> {
         HomeScreen(
@@ -18,7 +19,8 @@ fun NavGraphBuilder.homeScreen(
             onRankingClick = onRankingClick,
             onNotificationClick = onNotificationClick,
             isSuggestionVisible = isSuggestionVisible(),
-            suggestionCard = suggestionCard
+            suggestionCard = suggestionCard,
+            privacyOptions = privacyOptions
         )
     }
 }

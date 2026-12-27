@@ -7,6 +7,8 @@ import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.core.util.Consumer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -14,6 +16,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
+import com.beok.runewords.ad.AdConsentManager
 import com.beok.runewords.combination.presentation.navigation.Combination
 import com.beok.runewords.combination.presentation.navigation.combinationScreen
 import com.beok.runewords.combination.presentation.navigation.navigateToCombination
@@ -30,24 +33,32 @@ import com.beok.runewords.notification.presentation.navigation.navigateToNotific
 import com.beok.runewords.notification.presentation.navigation.notificationScreen
 import com.beok.runewords.ranking.presentation.navigation.navigateToRanking
 import com.beok.runewords.ranking.presentation.navigation.rankingScreen
+import com.beok.runewords.tracking.LocalTracker
 
 private const val TransitionDurationMillis = 300
 
 private val replaceRuneInfo = navOptions { popUpTo<RuneInfo> { inclusive = true } }
 
 @Composable
-fun RuneWordsNavHost(
+internal fun RuneWordsNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: Any = Home,
     seasonNotificationRepository: SeasonNotificationRepository,
     showReviewWriteForm: () -> Unit,
-    showInterstitial: (onFinished: () -> Unit) -> Unit
+    adConsentManager: AdConsentManager,
+    onDetailEnter: () -> Unit,
+    onDetailReturn: () -> Unit
 ) {
     val onRuneWordClick: (String) -> Unit = { runeWordName ->
         seasonNotificationRepository.recordDetailView()
-        showInterstitial { navController.navigateToDetail(runeWordName) }
+        navController.navigateToDetail(runeWordName)
     }
     HandleNewIntent(navController = navController)
+    ObserveDestination(
+        navController = navController,
+        onDetailEnter = onDetailEnter,
+        onDetailReturn = onDetailReturn
+    )
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -71,7 +82,7 @@ fun RuneWordsNavHost(
             slideOutOfContainer(SlideDirection.End, tween(TransitionDurationMillis))
         }
     ) {
-        homeWithSuggestion(navController, seasonNotificationRepository)
+        homeWithSuggestion(navController, seasonNotificationRepository, adConsentManager)
         notificationScreen(onBackClick = { navController.popBackStack() })
         rankingScreen(
             onBackClick = { navController.popBackStack() },
@@ -80,8 +91,7 @@ fun RuneWordsNavHost(
         )
         combinationScreen(
             onRuneInfoClick = navController::navigateToRuneInfo,
-            onRuneWordClick = onRuneWordClick,
-            showInterstitial = showInterstitial
+            onRuneWordClick = onRuneWordClick
         )
         runeInfoScreen(
             onBackClick = { navController.popBackStack() },
@@ -90,23 +100,35 @@ fun RuneWordsNavHost(
                 navController.navigateToRuneInfo(it, replaceRuneInfo)
             }
         )
-        detailScreen(
-            showReviewWriteForm = showReviewWriteForm,
-            onBackClick = { navController.popBackStack() },
-            onRuneClick = {
-                navController.navigateToCombination(it) {
-                    popUpTo<Combination> {
-                        inclusive = true
-                    }
+        detailWithAds(navController, adConsentManager, showReviewWriteForm)
+    }
+}
+
+private fun NavGraphBuilder.detailWithAds(
+    navController: NavHostController,
+    adConsentManager: AdConsentManager,
+    showReviewWriteForm: () -> Unit
+) {
+    detailScreen(
+        canRequestAds = {
+            adConsentManager.canRequestAds.collectAsStateWithLifecycle().value
+        },
+        showReviewWriteForm = showReviewWriteForm,
+        onBackClick = { navController.popBackStack() },
+        onRuneClick = {
+            navController.navigateToCombination(it) {
+                popUpTo<Combination> {
+                    inclusive = true
                 }
             }
-        )
-    }
+        }
+    )
 }
 
 private fun NavGraphBuilder.homeWithSuggestion(
     navController: NavHostController,
-    seasonNotificationRepository: SeasonNotificationRepository
+    seasonNotificationRepository: SeasonNotificationRepository,
+    adConsentManager: AdConsentManager
 ) {
     homeScreen(
         onRuneClick = navController::navigateToCombination,
@@ -121,6 +143,9 @@ private fun NavGraphBuilder.homeWithSuggestion(
                 onAcceptClick = { navController.navigateToNotification(enable = true) },
                 onDismissClick = seasonNotificationRepository::dismissSuggestion
             )
+        },
+        privacyOptions = {
+            AdPrivacyOptions(adConsentManager = adConsentManager)
         }
     )
 }
@@ -133,5 +158,25 @@ private fun HandleNewIntent(navController: NavHostController) {
         val listener = Consumer<Intent> { navController.handleDeepLink(it) }
         activity.addOnNewIntentListener(listener)
         onDispose { activity.removeOnNewIntentListener(listener) }
+    }
+}
+
+@Composable
+private fun ObserveDestination(
+    navController: NavHostController,
+    onDetailEnter: () -> Unit,
+    onDetailReturn: () -> Unit
+) {
+    val tracking = LocalTracker.current
+    val currentOnDetailEnter by rememberUpdatedState(onDetailEnter)
+    val currentOnDetailReturn by rememberUpdatedState(onDetailReturn)
+    DisposableEffect(navController, tracking) {
+        val listener = DestinationListener(
+            tracking = tracking,
+            onDetailEnter = { currentOnDetailEnter() },
+            onDetailReturn = { currentOnDetailReturn() }
+        )
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
     }
 }

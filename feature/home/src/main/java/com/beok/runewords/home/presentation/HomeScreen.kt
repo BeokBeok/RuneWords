@@ -64,6 +64,7 @@ internal fun HomeScreen(
     onNotificationClick: () -> Unit,
     isSuggestionVisible: Boolean,
     suggestionCard: @Composable () -> Unit,
+    privacyOptions: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -79,7 +80,8 @@ internal fun HomeScreen(
             modifier = Modifier.padding(contentPadding),
             onRuneClick = onRuneClick,
             isSuggestionVisible = isSuggestionVisible,
-            suggestionCard = suggestionCard
+            suggestionCard = suggestionCard,
+            privacyOptions = privacyOptions
         )
     }
 }
@@ -150,7 +152,8 @@ private fun HomeContent(
     modifier: Modifier,
     onRuneClick: (String) -> Unit,
     isSuggestionVisible: Boolean,
-    suggestionCard: @Composable () -> Unit
+    suggestionCard: @Composable () -> Unit,
+    privacyOptions: @Composable () -> Unit
 ) {
     val tracking = LocalTracker.current
     val context = LocalContext.current
@@ -197,6 +200,7 @@ private fun HomeContent(
                     .clickable { onClick(item) }
             )
         }
+        item(span = { GridItemSpan(maxLineSpan) }) { privacyOptions() }
     }
 }
 

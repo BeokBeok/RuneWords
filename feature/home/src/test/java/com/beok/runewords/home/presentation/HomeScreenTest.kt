@@ -56,7 +56,8 @@ internal class HomeScreenTest {
                     onRankingClick = { rankingClickCount++ },
                     onNotificationClick = { notificationClickCount++ },
                     isSuggestionVisible = isSuggestionVisible,
-                    suggestionCard = { Text(text = SUGGESTION) }
+                    suggestionCard = { Text(text = SUGGESTION) },
+                    privacyOptions = {}
                 )
             }
         }
