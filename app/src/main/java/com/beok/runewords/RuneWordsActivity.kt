@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -30,6 +31,7 @@ import com.beok.runewords.navigation.RuneWordsNavHost
 import com.beok.runewords.notification.domain.SeasonNotificationRepository
 import com.beok.runewords.tracking.LocalTracker
 import com.beok.runewords.tracking.Tracking
+import com.beok.runewords.tracking.logScreenView
 import com.beok.runewords.ui.RuneWordsTheme
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateOptions
@@ -103,6 +105,10 @@ internal class RuneWordsActivity : ComponentActivity() {
             val state by inAppUpdateViewModel.state.collectAsStateWithLifecycle()
             RuneWordsTheme {
                 if (state == InAppUpdateContract.State.UpdateRequired) {
+                    LifecycleResumeEffect(Unit) {
+                        tracking.logScreenView("UpdateRequired")
+                        onPauseOrDispose { }
+                    }
                     UpdateRequiredScreen(onUpdateClick = ::forceUpdate)
                     return@RuneWordsTheme
                 }
