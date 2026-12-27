@@ -16,7 +16,7 @@ core-splashscreen = { module = "androidx.core:core-splashscreen", version = "1.2
 material = { module = "com.google.android.material:material", version = "1.14.0" }
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version = "25.5.0" }
 play-update-ktx = { module = "com.google.android.play:app-update-ktx", version = "2.1.0"}
-play-review-ktx = { module = "com.google.android.play:review-ktx", version = "2.0.1"}
+play-review-ktx = { module = "com.google.android.play:review-ktx", version = "2.0.2"}
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version = "0.5.2" }
 
 # Test
