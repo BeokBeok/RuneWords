@@ -35,6 +35,7 @@ import com.beok.runewords.ranking.presentation.navigation.navigateToRanking
 import com.beok.runewords.ranking.presentation.navigation.rankingScreen
 import com.beok.runewords.tracking.LocalTracker
 import com.beok.runewords.tracking.logScreenView
+import kotlinx.coroutines.flow.StateFlow
 
 private const val TransitionDurationMillis = 300
 
@@ -45,6 +46,9 @@ fun RuneWordsNavHost(
     navController: NavHostController = rememberNavController(),
     startDestination: Any = Home,
     seasonNotificationRepository: SeasonNotificationRepository,
+    canRequestAds: StateFlow<Boolean>,
+    isPrivacyOptionsRequired: StateFlow<Boolean>,
+    onPrivacyOptionsClick: () -> Unit,
     showReviewWriteForm: () -> Unit,
     showInterstitial: (onFinished: () -> Unit) -> Unit
 ) {
@@ -77,7 +81,12 @@ fun RuneWordsNavHost(
             slideOutOfContainer(SlideDirection.End, tween(TransitionDurationMillis))
         }
     ) {
-        homeWithSuggestion(navController, seasonNotificationRepository)
+        homeWithSuggestion(
+            navController = navController,
+            seasonNotificationRepository = seasonNotificationRepository,
+            isPrivacyOptionsRequired = isPrivacyOptionsRequired,
+            onPrivacyOptionsClick = onPrivacyOptionsClick
+        )
         notificationScreen(onBackClick = { navController.popBackStack() })
         rankingScreen(
             onBackClick = { navController.popBackStack() },
@@ -94,28 +103,22 @@ fun RuneWordsNavHost(
             // 룬 정보끼리 이동해도 뒤로가기 한 번에 조합 화면으로 돌아가게 한다.
             onRuneClick = { navController.navigateToRuneInfo(it, replaceRuneInfo) }
         )
-        detailScreen(
-            showReviewWriteForm = showReviewWriteForm,
-            onBackClick = { navController.popBackStack() },
-            onRuneClick = {
-                navController.navigateToCombination(it) {
-                    popUpTo<Combination> {
-                        inclusive = true
-                    }
-                }
-            }
-        )
+        detailWithAds(navController, canRequestAds, showReviewWriteForm)
     }
 }
 
 private fun NavGraphBuilder.homeWithSuggestion(
     navController: NavHostController,
-    seasonNotificationRepository: SeasonNotificationRepository
+    seasonNotificationRepository: SeasonNotificationRepository,
+    isPrivacyOptionsRequired: StateFlow<Boolean>,
+    onPrivacyOptionsClick: () -> Unit
 ) {
     homeScreen(
         onRuneClick = navController::navigateToCombination,
         onRankingClick = navController::navigateToRanking,
         onNotificationClick = { navController.navigateToNotification() },
+        onPrivacyOptionsClick = onPrivacyOptionsClick,
+        isPrivacyOptionsVisible = { isPrivacyOptionsRequired.collectAsStateWithLifecycle().value },
         isSuggestionVisible = {
             seasonNotificationRepository.settings.collectAsStateWithLifecycle()
                 .value.isSuggestionVisible
@@ -125,6 +128,25 @@ private fun NavGraphBuilder.homeWithSuggestion(
                 onAcceptClick = { navController.navigateToNotification(enable = true) },
                 onDismissClick = seasonNotificationRepository::dismissSuggestion
             )
+        }
+    )
+}
+
+private fun NavGraphBuilder.detailWithAds(
+    navController: NavHostController,
+    canRequestAds: StateFlow<Boolean>,
+    showReviewWriteForm: () -> Unit
+) {
+    detailScreen(
+        canRequestAds = { canRequestAds.collectAsStateWithLifecycle().value },
+        showReviewWriteForm = showReviewWriteForm,
+        onBackClick = { navController.popBackStack() },
+        onRuneClick = {
+            navController.navigateToCombination(it) {
+                popUpTo<Combination> {
+                    inclusive = true
+                }
+            }
         }
     )
 }

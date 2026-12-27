@@ -3,5 +3,6 @@
     <string name="home_title">Diablo2 RuneWords</string>
     <string name="home_ranking">Ranking</string>
     <string name="home_notification">Notification settings</string>
+    <string name="home_privacy_options">Privacy options</string>
     <string name="home_recent_runes">Recent runes</string>
 </resources>

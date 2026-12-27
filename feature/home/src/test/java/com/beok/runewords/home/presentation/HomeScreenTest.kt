@@ -35,6 +35,8 @@ internal class HomeScreenTest {
     private val clickedRunes = mutableListOf<String>()
     private var rankingClickCount = 0
     private var notificationClickCount = 0
+    private var privacyOptionsClickCount = 0
+    private var isPrivacyOptionsVisible by mutableStateOf(false)
     private var isSuggestionVisible by mutableStateOf(false)
     private val events = mutableListOf<Pair<String, Bundle?>>()
 
@@ -55,6 +57,8 @@ internal class HomeScreenTest {
                     onRuneClick = clickedRunes::add,
                     onRankingClick = { rankingClickCount++ },
                     onNotificationClick = { notificationClickCount++ },
+                    onPrivacyOptionsClick = { privacyOptionsClickCount++ },
+                    isPrivacyOptionsVisible = isPrivacyOptionsVisible,
                     isSuggestionVisible = isSuggestionVisible,
                     suggestionCard = { Text(text = SUGGESTION) }
                 )
@@ -90,6 +94,19 @@ internal class HomeScreenTest {
         ).performClick()
 
         assertEquals(1, notificationClickCount)
+    }
+
+    @Test
+    fun `개인정보 아이콘은_필요할 때만 나타나고 누르면 설정을 연다`() {
+        val icon = composeRule.onNodeWithContentDescription(
+            context.getString(R.string.home_privacy_options)
+        )
+        icon.assertDoesNotExist()
+
+        isPrivacyOptionsVisible = true
+        icon.performClick()
+
+        assertEquals(1, privacyOptionsClickCount)
     }
 
     @Test

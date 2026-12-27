@@ -56,10 +56,6 @@
                 android:value="androidx.startup" />
 
             <meta-data
-                android:name="com.beok.runewords.startup.MobileAdsInitializer"
-                android:value="androidx.startup" />
-
-            <meta-data
                 android:name="com.beok.runewords.startup.TimberInitializer"
                 android:value="androidx.startup" />
 

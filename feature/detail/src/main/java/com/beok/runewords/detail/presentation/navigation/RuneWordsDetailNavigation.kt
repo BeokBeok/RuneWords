@@ -1,5 +1,6 @@
 package com.beok.runewords.detail.presentation.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -14,6 +15,7 @@ fun NavController.navigateToDetail(runeWordName: String) {
 }
 
 fun NavGraphBuilder.detailScreen(
+    canRequestAds: @Composable () -> Boolean,
     showReviewWriteForm: () -> Unit,
     onBackClick: () -> Unit,
     onRuneClick: (String) -> Unit
@@ -22,6 +24,7 @@ fun NavGraphBuilder.detailScreen(
         deepLinks = listOf(navDeepLink<Detail>(basePath = "$DeepLinkBaseUrl/runewords"))
     ) {
         DetailRoute(
+            canRequestAds = canRequestAds(),
             showReviewWriteForm = showReviewWriteForm,
             onBackClick = onBackClick,
             onRuneClick = onRuneClick

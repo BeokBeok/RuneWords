@@ -62,6 +62,8 @@ internal fun HomeScreen(
     onRuneClick: (String) -> Unit,
     onRankingClick: () -> Unit,
     onNotificationClick: () -> Unit,
+    onPrivacyOptionsClick: () -> Unit,
+    isPrivacyOptionsVisible: Boolean,
     isSuggestionVisible: Boolean,
     suggestionCard: @Composable () -> Unit,
     modifier: Modifier = Modifier
@@ -71,7 +73,9 @@ internal fun HomeScreen(
         topBar = {
             HomeTopBar(
                 onRankingClick = onRankingClick,
-                onNotificationClick = onNotificationClick
+                onNotificationClick = onNotificationClick,
+                onPrivacyOptionsClick = onPrivacyOptionsClick,
+                isPrivacyOptionsVisible = isPrivacyOptionsVisible
             )
         }
     ) { contentPadding ->
@@ -86,7 +90,12 @@ internal fun HomeScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeTopBar(onRankingClick: () -> Unit, onNotificationClick: () -> Unit) {
+private fun HomeTopBar(
+    onRankingClick: () -> Unit,
+    onNotificationClick: () -> Unit,
+    onPrivacyOptionsClick: () -> Unit,
+    isPrivacyOptionsVisible: Boolean
+) {
     TopAppBar(
         title = {
             Text(
@@ -96,6 +105,16 @@ private fun HomeTopBar(onRankingClick: () -> Unit, onNotificationClick: () -> Un
             )
         },
         actions = {
+            // GDPR 적용 지역에서는 동의를 언제든 바꾸거나 철회할 수 있어야 한다.
+            if (isPrivacyOptionsVisible) {
+                IconButton(onClick = onPrivacyOptionsClick) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_privacy),
+                        contentDescription = stringResource(id = R.string.home_privacy_options),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
             IconButton(onClick = onNotificationClick) {
                 Icon(
                     painter = painterResource(id = ResourceR.drawable.ic_notifications),

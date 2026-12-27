@@ -17,6 +17,7 @@ import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -38,7 +39,11 @@ internal class InterstitialAdManagerTest {
     }
     private val loadCallbacks = mutableListOf<InterstitialAdLoadCallback>()
     private val activity: Activity = mockk()
-    private val manager = InterstitialAdManager(context)
+    private val canRequestAds = MutableStateFlow(true)
+    private val consentManager: ConsentManager = mockk {
+        every { canRequestAds } returns this@InterstitialAdManagerTest.canRequestAds
+    }
+    private val manager = InterstitialAdManager(context, consentManager)
     private var finishedCount = 0
 
     @BeforeEach
@@ -58,6 +63,16 @@ internal class InterstitialAdManagerTest {
 
         assertEquals(expected = 1, actual = finishedCount)
         assertEquals(expected = 1, actual = loadCallbacks.size)
+    }
+
+    @Test
+    fun `광고 요청이 허용되지 않으면_광고를 불러오지 않고 화면을 바로 넘긴다`() {
+        canRequestAds.value = false
+
+        manager.showIfAllowed(activity) { finishedCount++ }
+
+        assertEquals(expected = 1, actual = finishedCount)
+        assertEquals(expected = 0, actual = loadCallbacks.size)
     }
 
     @Test
