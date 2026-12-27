@@ -6,6 +6,10 @@ internal fun DependencyHandler.implementation(dependencyNotation: Any) {
     add("implementation", dependencyNotation)
 }
 
+internal fun DependencyHandler.debugRuntimeOnly(dependencyNotation: Any) {
+    add("debugRuntimeOnly", dependencyNotation)
+}
+
 internal fun DependencyHandler.ksp(dependencyNotation: Any) {
     add("ksp", dependencyNotation)
 }
