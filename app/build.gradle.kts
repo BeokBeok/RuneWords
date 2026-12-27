@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.timber)
 
     implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
     implementation(libs.play.review.ktx)
     implementation(libs.play.update.ktx)
 

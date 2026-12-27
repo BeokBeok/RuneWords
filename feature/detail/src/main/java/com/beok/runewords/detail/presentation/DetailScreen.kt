@@ -74,6 +74,7 @@ import com.google.android.gms.ads.AdView
 
 @Composable
 internal fun DetailRoute(
+    canRequestAds: Boolean,
     showReviewWriteForm: () -> Unit,
     onBackClick: () -> Unit,
     onRuneClick: (String) -> Unit,
@@ -98,7 +99,11 @@ internal fun DetailRoute(
     ) { contentPadding ->
         Box(modifier = Modifier.padding(contentPadding)) {
             when {
-                runeWords != null -> DetailContent(info = runeWords, onRuneClick = onRuneClick)
+                runeWords != null -> DetailContent(
+                    info = runeWords,
+                    canRequestAds = canRequestAds,
+                    onRuneClick = onRuneClick
+                )
                 state == DetailState.Loading -> ContentLoading(isLoading = true)
             }
         }
@@ -109,7 +114,11 @@ internal fun DetailRoute(
 }
 
 @Composable
-private fun DetailContent(info: RuneWordsItem, onRuneClick: (String) -> Unit) {
+private fun DetailContent(
+    info: RuneWordsItem,
+    canRequestAds: Boolean,
+    onRuneClick: (String) -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -120,7 +129,7 @@ private fun DetailContent(info: RuneWordsItem, onRuneClick: (String) -> Unit) {
             RuneWordsHeader(info = info, onRuneClick = onRuneClick)
             RuneWordsOptions(sections = rememberFormattedOptionSections(info.optionSections))
         }
-        BannerAd(modifier = Modifier.fillMaxWidth())
+        if (canRequestAds) BannerAd(modifier = Modifier.fillMaxWidth())
     }
 }
 

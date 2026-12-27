@@ -17,7 +17,8 @@ import javax.inject.Singleton
 
 @Singleton
 internal class InterstitialAdManager @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val consentManager: ConsentManager
 ) {
     private val preferences by lazy {
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
@@ -26,6 +27,7 @@ internal class InterstitialAdManager @Inject constructor(
     private var isLoading = false
 
     fun preload() {
+        if (!consentManager.canRequestAds.value) return
         if (ad != null || isLoading || isShownToday()) return
         isLoading = true
         InterstitialAd.load(
