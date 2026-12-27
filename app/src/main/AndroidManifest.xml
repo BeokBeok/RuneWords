@@ -45,11 +45,6 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="@string/admob_app_key" />
 
-        <!-- 화면이 모두 한 Activity에 있어 자동 기록은 쓸모가 없다. DestinationListener가 화면마다 보낸다. -->
-        <meta-data
-            android:name="google_analytics_automatic_screen_reporting_enabled"
-            android:value="false" />
-
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"

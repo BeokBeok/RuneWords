@@ -1,6 +1,5 @@
 package com.beok.runewords.navigation
 
-import android.os.Bundle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -15,8 +14,6 @@ import com.beok.runewords.combination.presentation.navigation.navigateToCombinat
 import com.beok.runewords.detail.presentation.navigation.Detail
 import com.beok.runewords.detail.presentation.navigation.navigateToDetail
 import com.beok.runewords.home.presentation.navigation.Home
-import com.beok.runewords.tracking.Tracking
-import com.google.firebase.analytics.FirebaseAnalytics
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -24,9 +21,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
-internal class DestinationListenerTest {
+internal class DetailVisitListenerTest {
 
-    private val screenNames = mutableListOf<String?>()
     private var enterCount = 0
     private var returnCount = 0
     private val lifecycleOwner = object : LifecycleOwner {
@@ -46,25 +42,11 @@ internal class DestinationListenerTest {
             composable<Detail> {}
         }
         navController.addOnDestinationChangedListener(
-            DestinationListener(
-                tracking = object : Tracking {
-                    override fun logEvent(name: String, bundle: Bundle?) {
-                        assertEquals(FirebaseAnalytics.Event.SCREEN_VIEW, name)
-                        screenNames += bundle?.getString(FirebaseAnalytics.Param.SCREEN_NAME)
-                    }
-                },
+            DetailVisitListener(
                 onDetailEnter = { enterCount++ },
                 onDetailReturn = { returnCount++ }
             )
         )
-    }
-
-    @Test
-    fun `화면을 옮기면_인자를 뺀 화면 이름을 보낸다`() {
-        navController.navigateToCombination("EL")
-        navController.navigateToDetail("spirit")
-
-        assertEquals(listOf("Home", "Combination", "Detail"), screenNames)
     }
 
     @Test

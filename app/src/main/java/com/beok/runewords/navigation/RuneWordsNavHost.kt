@@ -10,10 +10,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.core.util.Consumer
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.beok.runewords.ad.AdConsentManager
@@ -34,6 +36,7 @@ import com.beok.runewords.notification.presentation.navigation.notificationScree
 import com.beok.runewords.ranking.presentation.navigation.navigateToRanking
 import com.beok.runewords.ranking.presentation.navigation.rankingScreen
 import com.beok.runewords.tracking.LocalTracker
+import com.beok.runewords.tracking.logScreenView
 
 private const val TransitionDurationMillis = 300
 
@@ -54,11 +57,12 @@ internal fun RuneWordsNavHost(
         navController.navigateToDetail(runeWordName)
     }
     HandleNewIntent(navController = navController)
-    ObserveDestination(
+    ObserveDetailVisit(
         navController = navController,
         onDetailEnter = onDetailEnter,
         onDetailReturn = onDetailReturn
     )
+    TrackScreenView(navController = navController)
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -96,9 +100,7 @@ internal fun RuneWordsNavHost(
         runeInfoScreen(
             onBackClick = { navController.popBackStack() },
             // 룬 정보끼리 이동해도 뒤로가기 한 번에 조합 화면으로 돌아가게 한다.
-            onRuneClick = {
-                navController.navigateToRuneInfo(it, replaceRuneInfo)
-            }
+            onRuneClick = { navController.navigateToRuneInfo(it, replaceRuneInfo) }
         )
         detailWithAds(navController, adConsentManager, showReviewWriteForm)
     }
@@ -162,17 +164,15 @@ private fun HandleNewIntent(navController: NavHostController) {
 }
 
 @Composable
-private fun ObserveDestination(
+private fun ObserveDetailVisit(
     navController: NavHostController,
     onDetailEnter: () -> Unit,
     onDetailReturn: () -> Unit
 ) {
-    val tracking = LocalTracker.current
     val currentOnDetailEnter by rememberUpdatedState(onDetailEnter)
     val currentOnDetailReturn by rememberUpdatedState(onDetailReturn)
-    DisposableEffect(navController, tracking) {
-        val listener = DestinationListener(
-            tracking = tracking,
+    DisposableEffect(navController) {
+        val listener = DetailVisitListener(
             onDetailEnter = { currentOnDetailEnter() },
             onDetailReturn = { currentOnDetailReturn() }
         )
@@ -180,3 +180,18 @@ private fun ObserveDestination(
         onDispose { navController.removeOnDestinationChangedListener(listener) }
     }
 }
+
+/** 전면 광고에서 돌아오면 Firebase가 현재 화면을 Activity 이름으로 되돌리므로 resume마다 다시 보낸다. */
+@Composable
+private fun TrackScreenView(navController: NavHostController) {
+    val tracking = LocalTracker.current
+    val entry by navController.currentBackStackEntryAsState()
+    LifecycleResumeEffect(entry) {
+        entry?.destination?.route?.let { tracking.logScreenView(screenName(it)) }
+        onPauseOrDispose { }
+    }
+}
+
+/** 경로는 "패키지.Combination/{rune}", "패키지.Notification?enable={enable}" 형식이다. 클래스 이름만 남긴다. */
+internal fun screenName(route: String): String =
+    route.substringBefore('/').substringBefore('?').substringAfterLast('.')
