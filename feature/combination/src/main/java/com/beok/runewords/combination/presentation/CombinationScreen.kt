@@ -71,6 +71,7 @@ import kotlinx.collections.immutable.toImmutableList
 
 @Composable
 internal fun CombinationRoute(
+    bannerAd: @Composable () -> Unit,
     onRuneInfoClick: (String) -> Unit,
     onRuneWordClick: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -103,6 +104,7 @@ internal fun CombinationRoute(
     ) { contentPadding ->
         Box(modifier = Modifier.padding(contentPadding)) {
             CombinationBody(
+                bannerAd = bannerAd,
                 rune = rune,
                 state = state,
                 filter = filter,
@@ -148,6 +150,7 @@ private fun rememberOptionFilter(runeWords: List<RuneWordsItem>?): OptionFilter?
 
 @Composable
 private fun CombinationBody(
+    bannerAd: @Composable () -> Unit,
     rune: Rune,
     state: CombinationState,
     filter: OptionFilter?,
@@ -172,8 +175,10 @@ private fun CombinationBody(
                         .filter { matching == null || it.name in matching }
                         .toImmutableList(),
                     tagsOf = { item -> filter?.matchedTags(item.name, activeKeys).orEmpty() },
-                    onRuneWordClick = onRuneWordClick
+                    onRuneWordClick = onRuneWordClick,
+                    modifier = Modifier.weight(1f)
                 )
+                bannerAd()
             }
         }
 
@@ -193,11 +198,12 @@ private fun CombinationContent(
     rune: Rune,
     runeWords: ImmutableList<RuneWordsItem>,
     tagsOf: @Composable (RuneWordsItem) -> List<String>,
-    onRuneWordClick: (String) -> Unit
+    onRuneWordClick: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val tracking = LocalTracker.current
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

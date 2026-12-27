@@ -15,7 +15,7 @@ fun NavController.navigateToDetail(runeWordName: String) {
 }
 
 fun NavGraphBuilder.detailScreen(
-    canRequestAds: @Composable () -> Boolean,
+    bannerAd: @Composable () -> Unit,
     showReviewWriteForm: () -> Unit,
     onBackClick: () -> Unit,
     onRuneClick: (String) -> Unit
@@ -24,7 +24,7 @@ fun NavGraphBuilder.detailScreen(
         deepLinks = listOf(navDeepLink<Detail>(basePath = "$DeepLinkBaseUrl/runewords"))
     ) {
         DetailRoute(
-            canRequestAds = canRequestAds(),
+            bannerAd = bannerAd,
             showReviewWriteForm = showReviewWriteForm,
             onBackClick = onBackClick,
             onRuneClick = onRuneClick

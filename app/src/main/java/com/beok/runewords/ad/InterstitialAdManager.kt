@@ -3,7 +3,6 @@ package com.beok.runewords.ad
 import android.app.Activity
 import android.content.Context
 import android.os.SystemClock
-import androidx.core.content.edit
 import com.beok.runewords.BuildConfig
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
@@ -12,18 +11,15 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 internal class InterstitialAdManager @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val consentManager: ConsentManager
+    private val consentManager: ConsentManager,
+    private val frequencyCap: InterstitialFrequencyCap
 ) {
-    private val preferences by lazy {
-        context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-    }
     private var ad: InterstitialAd? = null
     private var loadedAtMillis = 0L
     private var isLoading = false
@@ -31,7 +27,7 @@ internal class InterstitialAdManager @Inject constructor(
     fun preload() {
         if (!consentManager.canRequestAds.value) return
         discardExpiredAd()
-        if (ad != null || isLoading || isShownToday()) return
+        if (ad != null || isLoading || !frequencyCap.canPreload()) return
         isLoading = true
         InterstitialAd.load(
             context,
@@ -57,15 +53,13 @@ internal class InterstitialAdManager @Inject constructor(
         )
     }
 
-    /** 준비된 광고가 있고 오늘 보여주지 않았으면 보여준다. 없으면 아무것도 하지 않는다. */
+    /** 준비된 광고가 있고 [InterstitialFrequencyCap]이 허용하면 보여준다. 아니면 아무것도 하지 않는다. */
     fun showIfAllowed(activity: Activity) {
         discardExpiredAd()
         val current = ad
-        if (current == null || isShownToday()) return
+        if (current == null || !frequencyCap.canShow()) return
         current.fullScreenContentCallback = object : FullScreenContentCallback() {
-            override fun onAdShowedFullScreenContent() {
-                preferences.edit { putLong(KEY_LAST_SHOWN_EPOCH_DAY, today()) }
-            }
+            override fun onAdShowedFullScreenContent() = frequencyCap.recordShown()
 
             override fun onAdFailedToShowFullScreenContent(adError: AdError) = preload()
         }
@@ -78,15 +72,7 @@ internal class InterstitialAdManager @Inject constructor(
         if (SystemClock.elapsedRealtime() - loadedAtMillis >= AD_EXPIRY_MILLIS) ad = null
     }
 
-    private fun isShownToday(): Boolean =
-        preferences.getLong(KEY_LAST_SHOWN_EPOCH_DAY, NEVER_SHOWN) == today()
-
-    private fun today(): Long = LocalDate.now().toEpochDay()
-
     private companion object {
-        private const val PREFERENCES_NAME = "interstitial_ad"
-        private const val KEY_LAST_SHOWN_EPOCH_DAY = "last_shown_epoch_day"
-        private const val NEVER_SHOWN = -1L
         private const val AD_EXPIRY_MILLIS = 3_600_000L
     }
 }

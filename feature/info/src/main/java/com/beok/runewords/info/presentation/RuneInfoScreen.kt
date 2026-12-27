@@ -55,7 +55,8 @@ internal fun RuneInfoScreen(
     rune: Rune?,
     modifier: Modifier = Modifier,
     onBackClick: () -> Unit = {},
-    onRuneClick: (Rune) -> Unit = {}
+    onRuneClick: (Rune) -> Unit = {},
+    bannerAd: @Composable () -> Unit = {}
 ) {
     if (rune == null) return
 
@@ -63,18 +64,21 @@ internal fun RuneInfoScreen(
         modifier = modifier.fillMaxSize(),
         topBar = { RuneInfoTopBar(onBackClick = onBackClick) }
     ) { contentPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            RuneHeader(rune = rune)
-            SectionTitle(textResourceID = R.string.info_effect)
-            RuneEffects(rune = rune)
-            SectionTitle(textResourceID = R.string.info_transmute)
-            RuneTransmute(rune = rune, onRuneClick = onRuneClick)
+        Column(modifier = Modifier.padding(contentPadding)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                RuneHeader(rune = rune)
+                SectionTitle(textResourceID = R.string.info_effect)
+                RuneEffects(rune = rune)
+                SectionTitle(textResourceID = R.string.info_transmute)
+                RuneTransmute(rune = rune, onRuneClick = onRuneClick)
+            }
+            bannerAd()
         }
     }
 }
