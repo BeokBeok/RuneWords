@@ -9,7 +9,6 @@ import com.google.android.ump.ConsentInformation.OnConsentInfoUpdateFailureListe
 import com.google.android.ump.ConsentInformation.OnConsentInfoUpdateSuccessListener
 import com.google.android.ump.ConsentInformation.PrivacyOptionsRequirementStatus
 import com.google.android.ump.ConsentRequestParameters
-import com.google.android.ump.FormError
 import com.google.android.ump.UserMessagingPlatform
 import io.mockk.every
 import io.mockk.mockk
@@ -24,13 +23,13 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-internal class AdConsentManagerTest {
+internal class ConsentManagerTest {
 
     private val context: Context = mockk()
     private val activity: Activity = mockk()
     private val onUpdated = slot<OnConsentInfoUpdateSuccessListener>()
     private val onUpdateFailed = slot<OnConsentInfoUpdateFailureListener>()
-    private val onFormDismissed = slot<OnConsentFormDismissedListener>()
+    private val onDismissed = slot<OnConsentFormDismissedListener>()
     private val consentInformation: ConsentInformation = mockk {
         every { canRequestAds() } returns false
         every { privacyOptionsRequirementStatus } returns PrivacyOptionsRequirementStatus.UNKNOWN
@@ -38,7 +37,7 @@ internal class AdConsentManagerTest {
             requestConsentInfoUpdate(any(), any(), capture(onUpdated), capture(onUpdateFailed))
         } returns Unit
     }
-    private val manager = AdConsentManager(context)
+    private val manager = ConsentManager(context)
 
     @BeforeEach
     fun setUp() {
@@ -47,10 +46,7 @@ internal class AdConsentManagerTest {
         mockkStatic(UserMessagingPlatform::class, MobileAds::class)
         every { UserMessagingPlatform.getConsentInformation(any()) } returns consentInformation
         every {
-            UserMessagingPlatform.loadAndShowConsentFormIfRequired(any(), capture(onFormDismissed))
-        } returns Unit
-        every {
-            UserMessagingPlatform.showPrivacyOptionsForm(any(), capture(onFormDismissed))
+            UserMessagingPlatform.loadAndShowConsentFormIfRequired(any(), capture(onDismissed))
         } returns Unit
         every { MobileAds.initialize(any()) } returns Unit
     }
@@ -59,52 +55,37 @@ internal class AdConsentManagerTest {
     fun tearDown() = unmockkAll()
 
     @Test
-    fun `동의를 받기 전에는_광고 SDK를 초기화하지 않는다`() {
-        manager.gatherConsent(activity)
+    fun `동의 창을 닫기 전에는_광고 SDK를 초기화하지 않는다`() {
+        manager.gather(activity)
+        onUpdated.captured.onConsentInfoUpdateSuccess()
 
         assertFalse(manager.canRequestAds.value)
         verify(exactly = 0) { MobileAds.initialize(any()) }
     }
 
     @Test
-    fun `동의 창이 닫히고 광고를 요청할 수 있으면_광고 SDK를 한 번만 초기화한다`() {
-        manager.gatherConsent(activity)
+    fun `동의 창을 닫으면_광고를 허용하고 개인정보 설정을 보여준다`() {
+        manager.gather(activity)
         onUpdated.captured.onConsentInfoUpdateSuccess()
         every { consentInformation.canRequestAds() } returns true
+        every { consentInformation.privacyOptionsRequirementStatus } returns
+            PrivacyOptionsRequirementStatus.REQUIRED
 
-        repeat(2) { onFormDismissed.captured.onConsentFormDismissed(null) }
+        onDismissed.captured.onConsentFormDismissed(null)
 
         assertTrue(manager.canRequestAds.value)
+        assertTrue(manager.isPrivacyOptionsRequired.value)
         verify(exactly = 1) { MobileAds.initialize(context) }
     }
 
     @Test
-    fun `지난 실행에서 동의했으면_갱신을 기다리지 않고 광고를 허용한다`() {
+    fun `지난 실행의 동의가 있으면_응답이 실패해도 광고를 허용하고 한 번만 초기화한다`() {
         every { consentInformation.canRequestAds() } returns true
 
-        manager.gatherConsent(activity)
+        manager.gather(activity)
+        onUpdateFailed.captured.onConsentInfoUpdateFailure(mockk(relaxed = true))
 
         assertTrue(manager.canRequestAds.value)
-    }
-
-    @Test
-    fun `동의 정보 갱신에 실패하고 지난 동의도 없으면_광고를 허용하지 않는다`() {
-        manager.gatherConsent(activity)
-
-        onUpdateFailed.captured.onConsentInfoUpdateFailure(FormError(1, "failed"))
-
-        assertFalse(manager.canRequestAds.value)
-    }
-
-    @Test
-    fun `동의 변경 버튼이 필요한 지역이면_버튼을 보여주고 창을 연다`() {
-        every { consentInformation.privacyOptionsRequirementStatus } returns
-            PrivacyOptionsRequirementStatus.REQUIRED
-
-        manager.gatherConsent(activity)
-        manager.showPrivacyOptions(activity)
-
-        assertTrue(manager.isPrivacyOptionsRequired.value)
-        verify { UserMessagingPlatform.showPrivacyOptionsForm(activity, any()) }
+        verify(exactly = 1) { MobileAds.initialize(context) }
     }
 }

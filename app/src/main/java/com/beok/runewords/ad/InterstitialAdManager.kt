@@ -19,7 +19,7 @@ import javax.inject.Singleton
 @Singleton
 internal class InterstitialAdManager @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val consentManager: AdConsentManager
+    private val consentManager: ConsentManager
 ) {
     private val preferences by lazy {
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)

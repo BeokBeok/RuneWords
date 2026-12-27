@@ -59,6 +59,6 @@ graph TD
 - **비동기**: Kotlin Coroutines
 - **데이터**: Cloud Firestore, Firebase Remote Config, Room, kotlinx.serialization
 - **Firebase**: Analytics, Crashlytics, Performance, App Check (Play Integrity), Cloud Messaging
-- **광고**: Google Mobile Ads (AdMob), User Messaging Platform
+- **광고**: AdMob, User Messaging Platform (GDPR 동의)
 - **성능**: Baseline Profile, Macrobenchmark
 - **테스트/품질**: JUnit 5, MockK, AssertJ, Robolectric, Compose UI Test, Konsist, detekt, ktlint, JaCoCo

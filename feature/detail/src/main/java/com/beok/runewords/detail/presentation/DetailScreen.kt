@@ -104,7 +104,6 @@ internal fun DetailRoute(
                     canRequestAds = canRequestAds,
                     onRuneClick = onRuneClick
                 )
-
                 state == DetailState.Loading -> ContentLoading(isLoading = true)
             }
         }

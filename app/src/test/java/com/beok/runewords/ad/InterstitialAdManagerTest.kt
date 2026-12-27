@@ -41,7 +41,7 @@ internal class InterstitialAdManagerTest {
     private val loadCallbacks = mutableListOf<InterstitialAdLoadCallback>()
     private val activity: Activity = mockk()
     private val canRequestAds = MutableStateFlow(true)
-    private val consentManager: AdConsentManager = mockk {
+    private val consentManager: ConsentManager = mockk {
         every { canRequestAds } returns this@InterstitialAdManagerTest.canRequestAds
     }
     private val manager = InterstitialAdManager(context, consentManager)

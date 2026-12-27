@@ -5,7 +5,6 @@
     <string name="update_required_title">Update required</string>
     <string name="update_required_message">A new version is available. Please update the app to continue.</string>
     <string name="update">Update</string>
-    <string name="ad_privacy_options">Ad privacy settings</string>
 
     <!-- RuneWords List -->
     <string name="ancient_pledge">Ancient\'s Pledge</string>

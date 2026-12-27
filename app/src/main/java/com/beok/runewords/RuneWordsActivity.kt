@@ -14,6 +14,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
@@ -23,7 +24,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.beok.runewords.ad.AdConsentManager
+import com.beok.runewords.ad.ConsentManager
 import com.beok.runewords.ad.InterstitialAdManager
 import com.beok.runewords.inapp.presentation.InAppUpdateContract
 import com.beok.runewords.inapp.presentation.InAppUpdateViewModel
@@ -56,7 +57,7 @@ internal class RuneWordsActivity : ComponentActivity() {
     lateinit var inAppUpdateManager: AppUpdateManager
 
     @Inject
-    lateinit var adConsentManager: AdConsentManager
+    lateinit var consentManager: ConsentManager
 
     @Inject
     lateinit var interstitialAdManager: InterstitialAdManager
@@ -92,7 +93,6 @@ internal class RuneWordsActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition {
             inAppUpdateViewModel.state.value == InAppUpdateContract.State.Checking
         }
-        adConsentManager.gatherConsent(activity = this)
         seasonNotificationRepository.syncTopic()
         refreshAppUpdateType()
         handleEffect()
@@ -117,12 +117,18 @@ internal class RuneWordsActivity : ComponentActivity() {
                     return@RuneWordsTheme
                 }
                 if (state != InAppUpdateContract.State.Ready) return@RuneWordsTheme
+                // 동의 창이 강제 업데이트 화면을 가리지 않도록 업데이트 확인이 끝난 뒤에 요청한다.
+                LaunchedEffect(Unit) { consentManager.gather(this@RuneWordsActivity) }
                 CompositionLocalProvider(LocalTracker provides tracking) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         RuneWordsNavHost(
                             seasonNotificationRepository = seasonNotificationRepository,
+                            canRequestAds = consentManager.canRequestAds,
+                            isPrivacyOptionsRequired = consentManager.isPrivacyOptionsRequired,
+                            onPrivacyOptionsClick = {
+                                consentManager.showPrivacyOptions(this@RuneWordsActivity)
+                            },
                             showReviewWriteForm = ::showReviewWriteForm,
-                            adConsentManager = adConsentManager,
                             onDetailEnter = interstitialAdManager::preload,
                             onDetailReturn = ::showInterstitial
                         )

@@ -1,5 +1,5 @@
 plugins {
-    id("runewords.jvm.library")
+    alias(libs.plugins.runewords.jvm.library)
 }
 
 dependencies {

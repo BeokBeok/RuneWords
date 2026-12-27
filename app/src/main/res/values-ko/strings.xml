@@ -4,7 +4,6 @@
     <string name="update_required_title">업데이트가 필요합니다</string>
     <string name="update_required_message">새 버전이 있습니다. 앱을 계속 사용하려면 업데이트하세요.</string>
     <string name="update">업데이트</string>
-    <string name="ad_privacy_options">광고 개인정보 설정</string>
 
     <!-- RuneWords List -->
     <string name="ancient_pledge">고대인의 서약</string>
