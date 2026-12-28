@@ -51,6 +51,14 @@ internal class RuneWordsSimulationRuleTest {
     }
 
     @Test
+    fun `홈 개수에 맞게_홈을 배치한다`() {
+        assertEquals(listOf(listOf(0), listOf(1), listOf(2)), socketRows(3))
+        assertEquals(listOf(listOf(0, 3), listOf(2, 1)), socketRows(4))
+        assertEquals(listOf(listOf(1, 4), listOf(0), listOf(3, 2)), socketRows(5))
+        assertEquals(listOf(listOf(0, 3), listOf(1, 4), listOf(2, 5)), socketRows(6))
+    }
+
+    @Test
     fun `구역이 여럿이면_고른 구역만 제목 없이 쓴다`() {
         val weaponOptions = listOf(RuneWordOption(type = OptionType.ENHANCED_DAMAGE))
         val armorOptions = listOf(RuneWordOption(type = OptionType.LIFE))

@@ -98,7 +98,7 @@ internal class RuneWordsSimulationSheetTest {
         }
     }
 
-    // 넣은 룬은 홈에도 같은 설명으로 그려지므로, 왼쪽 목록에 있는 첫 번째 노드를 누른다.
+    // 넣은 룬은 홈에도 같은 설명으로 그려지므로, 위쪽 목록에 있는 첫 번째 노드를 누른다.
     private fun tapRune(rune: Rune) {
         composeRule.onAllNodesWithContentDescription(
             context.getString(rune.nameResourceID)
