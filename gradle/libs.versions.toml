@@ -110,7 +110,7 @@ kotlinx-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", vers
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 compose-guard = { id = "com.joetr.compose.guard", version = "2.6.0" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.19.2" }
+dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.21.0" }
 baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
 
 # Plugins defined by this project
