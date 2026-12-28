@@ -123,10 +123,10 @@ private fun RuneWordsSimulation(info: RuneWordsItem, socketed: SnapshotStateList
                 sectionIndex = it
             }
         }
-        Row(
+        Column(
             modifier = Modifier.padding(top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(64.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             RunePalette(runes = runes, socketed = socketed, onInsert = insert)
             ItemSockets(runes = runes, socketed = socketed)
@@ -137,11 +137,8 @@ private fun RuneWordsSimulation(info: RuneWordsItem, socketed: SnapshotStateList
 
 @Composable
 private fun RunePalette(runes: List<Rune>, socketed: List<Int>, onInsert: (Int) -> Unit) {
-    // 위아래 여백은 홈 영역의 테두리(2dp)와 안쪽 여백(16dp)을 더한 값이다. 홈이 한 줄이면 룬과 홈의 줄이 맞는다.
-    Column(
-        modifier = Modifier.padding(vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    // 간격이 4dp이면 룬 6개가 308dp라서 폭 320dp 화면에도 한 줄로 들어간다.
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         runes.forEachIndexed { index, rune ->
             val isUsed = index in socketed
             Image(
