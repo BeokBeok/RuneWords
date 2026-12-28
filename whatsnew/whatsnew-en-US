@@ -1,4 +1,3 @@
-[ver 3.17.0]
-- The rune word list now shows the required runes, sockets, item types, and level, sorted from the lowest level.
-- Rune words now show whether they can be made in Ladder or Standard.
-- Added ladder season start notifications. Turn them on from the bell icon on the home screen.
+[ver 3.18.0]
+- Full-screen ads now appear right after you go back from a rune word detail screen. They still appear at most once a day.
+- In regions where GDPR applies, such as Europe, you can now choose your ad consent. Change it anytime from the Privacy options icon at the top of the home screen.
