@@ -23,14 +23,14 @@ import com.google.android.gms.ads.AdView
 import kotlinx.coroutines.flow.StateFlow
 import com.beok.runewords.common.resource.R as ResourceR
 
-/** 화면 하단 고정 배너. 광고 동의가 없거나 광고 단위 ID가 비어 있으면 자리도 차지하지 않는다. */
+/** 화면 하단 고정 배너. 광고 동의가 없으면 자리도 차지하지 않는다. */
 @Composable
 internal fun BannerAd(canRequestAds: StateFlow<Boolean>, @StringRes adUnitResID: Int) {
     val isAllowed by canRequestAds.collectAsStateWithLifecycle()
     val adUnitId = stringResource(
         id = if (BuildConfig.DEBUG) ResourceR.string.test_admob_banner_app_key else adUnitResID
     )
-    if (isAllowed && adUnitId.isNotEmpty()) AnchoredBanner(adUnitId = adUnitId)
+    if (isAllowed) AnchoredBanner(adUnitId = adUnitId)
 }
 
 @Composable
