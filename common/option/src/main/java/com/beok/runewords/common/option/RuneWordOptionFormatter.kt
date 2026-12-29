@@ -8,7 +8,7 @@ import java.math.BigDecimal
  * 값이 2개 이상이거나 없는 옵션, 값에 단위 글자가 붙은 옵션은 둘 다 null이고 [text]를 한 줄로 쓴다.
  * [isPerLevel]이면 [value]는 캐릭터 레벨당 계수다.
  * [range]는 굴린 값의 원래 범위다.
- * [variableRanges]는 [text]에서 아이템마다 달라지는 수치의 위치다. 부호와 %를 포함한다.
+ * [valueSpans]는 [text] 안의 수치 위치다.
  */
 data class FormattedOptionLine(
     val text: String,
@@ -17,8 +17,11 @@ data class FormattedOptionLine(
     val value: String? = null,
     val isPerLevel: Boolean = false,
     val range: String? = null,
-    val variableRanges: List<IntRange> = emptyList()
+    val valueSpans: List<OptionValueSpan> = emptyList()
 )
+
+/** 옵션 문장 안의 수치 위치. 부호와 %를 포함한다. [isVariable]이면 아이템마다 달라지는 수치다. */
+data class OptionValueSpan(val range: IntRange, val isVariable: Boolean)
 
 data class FormattedOptionSection(val title: String?, val lines: List<FormattedOptionLine>)
 
@@ -39,7 +42,7 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
         }
 
     private fun formatOption(option: RuneWordOption): FormattedOptionLine {
-        val (text, variableRanges) = formatText(option)
+        val (text, valueSpans) = formatText(option)
         // 굴린 수치는 원래 범위를 뒤에 붙여 범위 안에서 어느 정도인지 보여 준다.
         val ranges = option.args.filterIsInstance<OptionArg.Rolled>()
             .map { formatRolledRange(it.range) }
@@ -47,7 +50,7 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
             text = text,
             isVariable = option.args.any(OptionArg::isVariable),
             range = ranges.joinToString().ifEmpty { null },
-            variableRanges = variableRanges
+            valueSpans = valueSpans
         )
         return splitLabelValue(option)?.let { (label, value) ->
             line.copy(
@@ -58,18 +61,27 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
         } ?: line
     }
 
-    /** 달라지는 수치를 표시 문자로 감싸 문장 안의 위치를 찾고, 표시 문자를 지운 문장과 함께 돌려준다. */
-    private fun formatText(option: RuneWordOption): Pair<String, List<IntRange>> {
+    /** 수치를 표시 문자로 감싸 문장 안의 위치를 찾고, 표시 문자를 지운 문장과 함께 돌려준다. */
+    private fun formatText(option: RuneWordOption): Pair<String, List<OptionValueSpan>> {
         val args = option.args.map {
-            if (it.isVariable) VALUE_MARK + formatArg(it) + VALUE_MARK else formatArg(it)
+            val mark = when {
+                it is OptionArg.SkillName || it is OptionArg.ClassName -> ""
+                it.isVariable -> VARIABLE_MARK
+                else -> VALUE_MARK
+            }
+            mark + formatArg(it) + mark
         }
         var text = getString(option.type.templateResID, args.toTypedArray())
-        val ranges = generateSequence { VARIABLE_VALUE.find(text) }.map { match ->
-            val value = match.value.replace(VALUE_MARK, "")
+        val spans = generateSequence { MARKED_VALUE.find(text) }.map { match ->
+            val (sign, mark, number, percent) = match.destructured
+            val value = sign + number + percent
             text = text.replaceRange(match.range, value)
-            match.range.first until match.range.first + value.length
+            OptionValueSpan(
+                range = match.range.first until match.range.first + value.length,
+                isVariable = mark == VARIABLE_MARK
+            )
         }.toList()
-        return text to ranges
+        return text to spans
     }
 
     /**
@@ -136,8 +148,9 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
 
     private companion object {
         const val VALUE_MARK = "\u0000"
+        const val VARIABLE_MARK = "\u0001"
         val VALUE_SLOT = Regex("""[+-]?$VALUE_MARK%?""")
-        val VARIABLE_VALUE = Regex("""[+-]?$VALUE_MARK[^$VALUE_MARK]*$VALUE_MARK%?""")
+        val MARKED_VALUE = Regex("""([+-]?)([$VALUE_MARK$VARIABLE_MARK])(.*?)\2(%?)""")
     }
 }
 

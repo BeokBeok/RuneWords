@@ -51,7 +51,8 @@ class RuneWordOptionFormatterTest {
                 text = "냉기 피해 3~14 추가",
                 isVariable = false,
                 label = "냉기 피해 추가",
-                value = "3~14"
+                value = "3~14",
+                valueSpans = listOf(OptionValueSpan(6..9, isVariable = false))
             ),
             actual = actual
         )
@@ -111,7 +112,7 @@ class RuneWordOptionFormatterTest {
                 label = "생명력",
                 value = "+1~1.5",
                 isPerLevel = true,
-                variableRanges = listOf(4..20)
+                valueSpans = listOf(OptionValueSpan(4..20, isVariable = true))
             ),
             actual = actual.first().lines.first { it.text.startsWith("생명력 +") }
         )
@@ -257,6 +258,36 @@ class RuneWordOptionFormatterTest {
                 Triple("Vitality", "+0.5", true)
             ),
             actual = en
+        )
+    }
+
+    @Test
+    fun `나누지 못한 옵션도_모든 수치의 위치를 알려 준다`() {
+        // given
+        val skill = OptionArg.SkillName(Skill.CHAIN_LIGHTNING)
+        val sections = listOf(
+            RuneWordOptionSection(
+                options = listOf(
+                    option(OptionType.POISON_DAMAGE, Fixed(75), Fixed(5)),
+                    option(OptionType.CHANCE_TO_CAST_WHEN_YOU_KILL, Fixed(50), Fixed(20), skill),
+                    option(OptionType.SKILL_CHARGES, Range(1, 3), Fixed(30), skill)
+                )
+            )
+        )
+
+        // when
+        val actual = koFormatter.format(sections).single().lines.map { line ->
+            line.valueSpans.map { line.text.substring(it.range) to it.isVariable }
+        }
+
+        // then
+        assertEquals(
+            expected = listOf(
+                listOf("+75" to false, "5" to false),
+                listOf("50%" to false, "20" to false),
+                listOf("1~3" to true, "30" to false)
+            ),
+            actual = actual
         )
     }
 

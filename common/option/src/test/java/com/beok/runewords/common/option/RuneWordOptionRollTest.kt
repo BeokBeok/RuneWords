@@ -56,7 +56,7 @@ class RuneWordOptionRollTest {
                 label = "피해 증가",
                 value = "+300%",
                 range = "300~300",
-                variableRanges = listOf(3..7)
+                valueSpans = listOf(OptionValueSpan(3..7, isVariable = true))
             ),
             actual = actual
         )
@@ -90,7 +90,7 @@ class RuneWordOptionRollTest {
         )
         assertEquals(
             expected = listOf(listOf("17"), listOf("+5")),
-            actual = lines.map { line -> line.variableRanges.map(line.text::substring) }
+            actual = lines.map { line -> line.valueSpans.map { line.text.substring(it.range) } }
         )
         assertEquals(expected = listOf("17~17", "5~5"), actual = lines.map { it.range })
     }

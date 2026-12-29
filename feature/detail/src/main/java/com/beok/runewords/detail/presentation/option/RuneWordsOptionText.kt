@@ -58,16 +58,22 @@ internal fun OptionRow(line: FormattedOptionLine) {
     val perLevel = stringResource(id = OptionR.string.option_value_per_level_unit)
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
     val highlightColor = variableOptionColor()
-    val variableColor = if (line.isVariable) highlightColor else Color.Unspecified
-    val valueStyle = SpanStyle(color = variableColor, fontWeight = FontWeight.Bold)
+    val valueStyle = { isVariable: Boolean ->
+        SpanStyle(
+            color = if (isVariable) highlightColor else Color.Unspecified,
+            fontWeight = FontWeight.Bold
+        )
+    }
     val text = buildAnnotatedString {
         if (label == null || value == null) {
             append(line.text)
-            line.variableRanges.forEach { addStyle(valueStyle, it.first, it.last + 1) }
+            line.valueSpans.forEach {
+                addStyle(valueStyle(it.isVariable), it.range.first, it.range.last + 1)
+            }
         } else {
             append(label)
             append(' ')
-            withStyle(valueStyle) { append(value) }
+            withStyle(valueStyle(line.isVariable)) { append(value) }
             if (line.isPerLevel) {
                 withStyle(SpanStyle(color = mutedColor, fontSize = 12.sp)) { append(" $perLevel") }
             }
