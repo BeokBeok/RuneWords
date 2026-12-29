@@ -52,10 +52,24 @@ internal class RuneWordsSimulationRuleTest {
 
     @Test
     fun `홈 개수에 맞게_홈을 배치한다`() {
-        assertEquals(listOf(listOf(0), listOf(1), listOf(2)), socketRows(3))
-        assertEquals(listOf(listOf(0, 3), listOf(2, 1)), socketRows(4))
-        assertEquals(listOf(listOf(1, 4), listOf(0), listOf(3, 2)), socketRows(5))
-        assertEquals(listOf(listOf(0, 3), listOf(1, 4), listOf(2, 5)), socketRows(6))
+        assertEquals(listOf(listOf(0), listOf(1), listOf(2)), socketRows(3, isTwoHanded = false))
+        assertEquals(listOf(listOf(0, 3), listOf(2, 1)), socketRows(4, isTwoHanded = false))
+        assertEquals(listOf(listOf(1, 4), listOf(0), listOf(3, 2)), socketRows(5, isTwoHanded = false))
+        assertEquals(listOf(listOf(0, 3), listOf(1, 4), listOf(2, 5)), socketRows(6, isTwoHanded = false))
+    }
+
+    @Test
+    fun `양손 무기는_4소켓만 세로 한 줄로 바꾼다`() {
+        assertEquals(
+            expected = listOf(listOf(0), listOf(1), listOf(2), listOf(3)),
+            actual = socketRows(4, isTwoHanded = true)
+        )
+        listOf(3, 5, 6).forEach {
+            assertEquals(
+                expected = socketRows(it, isTwoHanded = false),
+                actual = socketRows(it, isTwoHanded = true)
+            )
+        }
     }
 
     @Test

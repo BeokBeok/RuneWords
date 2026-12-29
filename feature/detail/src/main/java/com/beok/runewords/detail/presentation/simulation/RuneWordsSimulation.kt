@@ -129,7 +129,11 @@ private fun RuneWordsSimulation(info: RuneWordsItem, socketed: SnapshotStateList
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             RunePalette(runes = runes, socketed = socketed, onInsert = insert)
-            ItemSockets(runes = runes, socketed = socketed)
+            ItemSockets(
+                runes = runes,
+                socketed = socketed,
+                isTwoHanded = info.isTwoHanded
+            )
         }
         SimulationResult(sections = craftSections, isComplete = isComplete, isRuneWord = isRuneWord)
     }
@@ -154,7 +158,7 @@ private fun RunePalette(runes: List<Rune>, socketed: List<Int>, onInsert: (Int) 
 }
 
 @Composable
-private fun ItemSockets(runes: List<Rune>, socketed: List<Int>) {
+private fun ItemSockets(runes: List<Rune>, socketed: List<Int>, isTwoHanded: Boolean) {
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
@@ -163,7 +167,7 @@ private fun ItemSockets(runes: List<Rune>, socketed: List<Int>) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        socketRows(runes.size).forEach { row ->
+        socketRows(runes.size, isTwoHanded).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { socketIndex ->
                     ItemSocket(rune = socketed.getOrNull(socketIndex)?.let(runes::get))

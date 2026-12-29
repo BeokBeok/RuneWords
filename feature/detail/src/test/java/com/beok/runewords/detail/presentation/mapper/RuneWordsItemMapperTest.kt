@@ -6,6 +6,7 @@ import com.beok.runewords.common.option.RuneWordOptionCatalog
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -49,10 +50,29 @@ internal class RuneWordsItemMapperTest {
         assertTrue(actual.optionSections.isNotEmpty())
     }
 
-    private fun runeWordsDetail(name: String) = RuneWordsDetail(
+    @Test
+    fun `종류가 모두 양손 무기이면_양손 무기로 본다`() {
+        fun isTwoHanded(vararg type: String) =
+            mapper.toItem(runeWordsDetail(name = "insight", type = type.toList())).isTwoHanded
+
+        assertTrue(isTwoHanded("pole_arm", "spear", "staff", "ranged_weapon"))
+        assertFalse(isTwoHanded("pole_arm", "scepter"))
+        assertFalse(isTwoHanded("all_weapons"))
+        assertFalse(isTwoHanded())
+    }
+
+    @Test
+    fun `서약은_한손 무기 종류가 있어도 양손 무기로 본다`() {
+        val type = listOf("sword", "axe", "mace")
+
+        assertTrue(mapper.toItem(runeWordsDetail(name = "oath", type = type)).isTwoHanded)
+        assertFalse(mapper.toItem(runeWordsDetail(name = "spirit", type = type)).isTwoHanded)
+    }
+
+    private fun runeWordsDetail(name: String, type: List<String> = emptyList()) = RuneWordsDetail(
         name = name,
         runeCombination = emptyList(),
-        type = emptyList(),
+        type = type,
         option = "rune_word_${name}_option",
         levelLimit = 1
     )
