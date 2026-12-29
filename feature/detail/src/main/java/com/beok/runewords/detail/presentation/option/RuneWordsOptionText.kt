@@ -59,22 +59,21 @@ internal fun OptionRow(line: FormattedOptionLine) {
     val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
     val highlightColor = variableOptionColor()
     val variableColor = if (line.isVariable) highlightColor else Color.Unspecified
-    // 나누지 못한 옵션은 줄 전체를, 나눈 옵션은 값만 강조 색으로 쓴다.
-    val text = if (label == null || value == null) {
-        buildAnnotatedString { withStyle(SpanStyle(color = variableColor)) { append(line.text) } }
-    } else {
-        buildAnnotatedString {
+    val valueStyle = SpanStyle(color = variableColor, fontWeight = FontWeight.Bold)
+    val text = buildAnnotatedString {
+        if (label == null || value == null) {
+            append(line.text)
+            line.variableRanges.forEach { addStyle(valueStyle, it.first, it.last + 1) }
+        } else {
             append(label)
             append(' ')
-            withStyle(SpanStyle(color = variableColor, fontWeight = FontWeight.Bold)) {
-                append(value)
-            }
+            withStyle(valueStyle) { append(value) }
             if (line.isPerLevel) {
                 withStyle(SpanStyle(color = mutedColor, fontSize = 12.sp)) { append(" $perLevel") }
             }
-            // 굴린 값은 원래 범위를 흐리게 붙여 범위 안에서 어느 정도인지 보여 준다.
-            line.range?.let { withStyle(SpanStyle(color = mutedColor)) { append(" ($it)") } }
         }
+        // 굴린 값은 원래 범위를 흐리게 붙여 범위 안에서 어느 정도인지 보여 준다.
+        line.range?.let { withStyle(SpanStyle(color = mutedColor)) { append(" ($it)") } }
     }
     Text(
         text = text,

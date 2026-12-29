@@ -110,7 +110,8 @@ class RuneWordOptionFormatterTest {
                 isVariable = true,
                 label = "생명력",
                 value = "+1~1.5",
-                isPerLevel = true
+                isPerLevel = true,
+                variableRanges = listOf(4..20)
             ),
             actual = actual.first().lines.first { it.text.startsWith("생명력 +") }
         )

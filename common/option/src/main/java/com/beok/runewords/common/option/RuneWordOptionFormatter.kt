@@ -7,7 +7,8 @@ import java.math.BigDecimal
  * 옵션 한 줄. [label]과 [value]가 있으면 화면은 이름을 왼쪽, 값을 오른쪽에 둔다.
  * 값이 2개 이상이거나 없는 옵션, 값에 단위 글자가 붙은 옵션은 둘 다 null이고 [text]를 한 줄로 쓴다.
  * [isPerLevel]이면 [value]는 캐릭터 레벨당 계수다.
- * [range]는 굴린 값의 원래 범위다. 나눈 옵션에만 있다.
+ * [range]는 굴린 값의 원래 범위다.
+ * [variableRanges]는 [text]에서 아이템마다 달라지는 수치의 위치다. 부호와 %를 포함한다.
  */
 data class FormattedOptionLine(
     val text: String,
@@ -15,7 +16,8 @@ data class FormattedOptionLine(
     val label: String? = null,
     val value: String? = null,
     val isPerLevel: Boolean = false,
-    val range: String? = null
+    val range: String? = null,
+    val variableRanges: List<IntRange> = emptyList()
 )
 
 data class FormattedOptionSection(val title: String?, val lines: List<FormattedOptionLine>)
@@ -37,27 +39,37 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
         }
 
     private fun formatOption(option: RuneWordOption): FormattedOptionLine {
-        val text = getString(option.type.templateResID, option.args.map(::formatArg).toTypedArray())
+        val (text, variableRanges) = formatText(option)
         // 굴린 수치는 원래 범위를 뒤에 붙여 범위 안에서 어느 정도인지 보여 준다.
-        val ranges = option.args.filterIsInstance<OptionArg.Rolled>().map {
-            formatRolledRange(it.range)
-        }
+        val ranges = option.args.filterIsInstance<OptionArg.Rolled>()
+            .map { formatRolledRange(it.range) }
         val line = FormattedOptionLine(
-            text = if (ranges.isEmpty()) {
-                text
-            } else {
-                getString(R.string.option_rolled_range, arrayOf(text, ranges.joinToString()))
-            },
-            isVariable = option.args.any(OptionArg::isVariable)
+            text = text,
+            isVariable = option.args.any(OptionArg::isVariable),
+            range = ranges.joinToString().ifEmpty { null },
+            variableRanges = variableRanges
         )
         return splitLabelValue(option)?.let { (label, value) ->
             line.copy(
                 label = label,
                 value = value,
-                isPerLevel = option.args.single().isPerLevel,
-                range = ranges.singleOrNull()
+                isPerLevel = option.args.single().isPerLevel
             )
         } ?: line
+    }
+
+    /** 달라지는 수치를 표시 문자로 감싸 문장 안의 위치를 찾고, 표시 문자를 지운 문장과 함께 돌려준다. */
+    private fun formatText(option: RuneWordOption): Pair<String, List<IntRange>> {
+        val args = option.args.map {
+            if (it.isVariable) VALUE_MARK + formatArg(it) + VALUE_MARK else formatArg(it)
+        }
+        var text = getString(option.type.templateResID, args.toTypedArray())
+        val ranges = generateSequence { VARIABLE_VALUE.find(text) }.map { match ->
+            val value = match.value.replace(VALUE_MARK, "")
+            text = text.replaceRange(match.range, value)
+            match.range.first until match.range.first + value.length
+        }.toList()
+        return text to ranges
     }
 
     /**
@@ -125,9 +137,10 @@ class RuneWordOptionFormatter(private val getString: (resID: Int, args: Array<ou
     private companion object {
         const val VALUE_MARK = "\u0000"
         val VALUE_SLOT = Regex("""[+-]?$VALUE_MARK%?""")
+        val VARIABLE_VALUE = Regex("""[+-]?$VALUE_MARK[^$VALUE_MARK]*$VALUE_MARK%?""")
     }
-
-    /** 소수점 뒤의 불필요한 0을 지운다. 예: 1.50 -> 1.5, 300.0 -> 300 */
-    private fun Number.toPlainString(): String =
-        BigDecimal(toString()).stripTrailingZeros().toPlainString()
 }
+
+/** 소수점 뒤의 불필요한 0을 지운다. 예: 1.50 -> 1.5, 300.0 -> 300 */
+private fun Number.toPlainString(): String =
+    BigDecimal(toString()).stripTrailingZeros().toPlainString()
