@@ -1,3 +1,2 @@
-[ver 3.19.0]
-- The crafting simulation now arranges sockets by socket count, just like in the game.
-- Runes in the crafting simulation are now shown in a single row above the sockets.
+[ver 3.19.1]
+- The crafting simulation now arranges the 4 sockets of two-handed weapons in a single vertical column, just like in the game.
