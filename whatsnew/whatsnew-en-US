@@ -1,2 +1,3 @@
-[ver 3.19.1]
-- The crafting simulation now arranges the 4 sockets of two-handed weapons in a single vertical column, just like in the game.
+[ver 3.20.0]
+- Numbers in every option are now bold on the rune word detail screen and in the crafting simulation.
+- Aura and skill options now highlight only the numbers that vary from item to item in red.
