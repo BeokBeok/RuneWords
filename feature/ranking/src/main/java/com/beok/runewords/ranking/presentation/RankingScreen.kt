@@ -4,8 +4,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,6 +39,7 @@ private val MaxContentWidth = 480.dp
 
 @Composable
 internal fun RankingRoute(
+    bannerAd: @Composable () -> Unit,
     onBackClick: () -> Unit,
     onRuneClick: (String) -> Unit,
     onRuneWordClick: (String) -> Unit,
@@ -49,7 +52,12 @@ internal fun RankingRoute(
         topBar = { RankingTopBar(onBackClick = onBackClick) }
     ) { contentPadding ->
         Box(modifier = Modifier.padding(contentPadding)) {
-            RankingBody(state = state, onRuneClick = onRuneClick, onRuneWordClick = onRuneWordClick)
+            RankingBody(
+                state = state,
+                bannerAd = bannerAd,
+                onRuneClick = onRuneClick,
+                onRuneWordClick = onRuneWordClick
+            )
         }
     }
 }
@@ -76,6 +84,7 @@ private fun RankingTopBar(onBackClick: () -> Unit) {
 @Composable
 private fun RankingBody(
     state: RankingState,
+    bannerAd: @Composable () -> Unit,
     onRuneClick: (String) -> Unit,
     onRuneWordClick: (String) -> Unit
 ) {
@@ -86,11 +95,15 @@ private fun RankingBody(
         label = "rankingBody"
     ) { target ->
         when (target) {
-            is RankingState.Content -> RankingContent(
-                state = target,
-                onRuneClick = onRuneClick,
-                onRuneWordClick = onRuneWordClick
-            )
+            is RankingState.Content -> Column {
+                RankingContent(
+                    state = target,
+                    onRuneClick = onRuneClick,
+                    onRuneWordClick = onRuneWordClick,
+                    modifier = Modifier.weight(1f)
+                )
+                bannerAd()
+            }
 
             RankingState.Loading -> ContentLoading(isLoading = true)
             RankingState.Empty -> RankingMessage(textResID = R.string.ranking_empty)
@@ -104,9 +117,10 @@ private fun RankingBody(
 private fun RankingContent(
     state: RankingState.Content,
     onRuneClick: (String) -> Unit,
-    onRuneWordClick: (String) -> Unit
+    onRuneWordClick: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             modifier = Modifier
                 .widthIn(max = MaxContentWidth)

@@ -1,5 +1,6 @@
 package com.beok.runewords.combination.presentation.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptionsBuilder
@@ -19,6 +20,7 @@ fun NavController.navigateToCombination(
 }
 
 fun NavGraphBuilder.combinationScreen(
+    bannerAd: @Composable () -> Unit,
     onRuneInfoClick: (String) -> Unit,
     onRuneWordClick: (String) -> Unit
 ) {
@@ -26,6 +28,7 @@ fun NavGraphBuilder.combinationScreen(
         deepLinks = listOf(navDeepLink<Combination>(basePath = "$DeepLinkBaseUrl/rune"))
     ) {
         CombinationRoute(
+            bannerAd = bannerAd,
             onRuneInfoClick = onRuneInfoClick,
             onRuneWordClick = onRuneWordClick
         )

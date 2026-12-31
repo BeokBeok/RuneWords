@@ -24,7 +24,7 @@ import org.robolectric.RobolectricTestRunner
 internal class DetailVisitListenerTest {
 
     private var enterCount = 0
-    private var returnCount = 0
+    private val leaves = mutableListOf<Boolean>()
     private val lifecycleOwner = object : LifecycleOwner {
         override val lifecycle = LifecycleRegistry(this)
     }
@@ -44,7 +44,7 @@ internal class DetailVisitListenerTest {
         navController.addOnDestinationChangedListener(
             DetailVisitListener(
                 onDetailEnter = { enterCount++ },
-                onDetailReturn = { returnCount++ }
+                onDetailLeave = { leaves += it }
             )
         )
     }
@@ -54,16 +54,16 @@ internal class DetailVisitListenerTest {
         navController.navigateToCombination("EL")
         navController.navigateToDetail("spirit")
         assertEquals(1, enterCount)
-        assertEquals(0, returnCount)
+        assertEquals(emptyList<Boolean>(), leaves)
 
         navController.popBackStack()
         navController.popBackStack()
 
-        assertEquals(1, returnCount)
+        assertEquals(listOf(true), leaves)
     }
 
     @Test
-    fun `상세에서 룬을 눌러 다른 화면으로 가면_돌아왔다고 알리지 않는다`() {
+    fun `상세에서 룬을 눌러 다른 화면으로 가면_돌아오지 않고 나갔다고 알린다`() {
         navController.navigateToCombination("EL")
         navController.navigateToDetail("spirit")
 
@@ -71,6 +71,6 @@ internal class DetailVisitListenerTest {
             popUpTo<Combination> { inclusive = true }
         }
 
-        assertEquals(0, returnCount)
+        assertEquals(listOf(false), leaves)
     }
 }

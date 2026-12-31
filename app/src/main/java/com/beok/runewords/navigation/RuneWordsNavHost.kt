@@ -18,6 +18,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
+import com.beok.runewords.ad.BannerAd
 import com.beok.runewords.combination.presentation.navigation.Combination
 import com.beok.runewords.combination.presentation.navigation.combinationScreen
 import com.beok.runewords.combination.presentation.navigation.navigateToCombination
@@ -37,6 +38,7 @@ import com.beok.runewords.ranking.presentation.navigation.rankingScreen
 import com.beok.runewords.tracking.LocalTracker
 import com.beok.runewords.tracking.logScreenView
 import kotlinx.coroutines.flow.StateFlow
+import com.beok.runewords.common.resource.R as ResourceR
 
 private const val TransitionDurationMillis = 300
 
@@ -52,15 +54,16 @@ fun RuneWordsNavHost(
     onPrivacyOptionsClick: () -> Unit,
     showReviewWriteForm: () -> Unit,
     onDetailEnter: () -> Unit,
-    onDetailReturn: () -> Unit
+    onDetailLeave: (isReturned: Boolean) -> Unit
 ) {
     val onRuneWordClick: (String) -> Unit = { runeWordName ->
         seasonNotificationRepository.recordDetailView()
         navController.navigateToDetail(runeWordName)
     }
+    val bannerAd: @Composable (Int) -> Unit = { BannerAd(canRequestAds, adUnitResID = it) }
     HandleNewIntent(navController = navController)
     TrackScreenView(navController = navController)
-    ObserveDetailVisit(navController, onDetailEnter, onDetailReturn)
+    ObserveDetailVisit(navController, onDetailEnter, onDetailLeave)
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -92,15 +95,18 @@ fun RuneWordsNavHost(
         )
         notificationScreen(onBackClick = { navController.popBackStack() })
         rankingScreen(
+            bannerAd = { bannerAd(ResourceR.string.admob_banner_ranking_app_key) },
             onBackClick = { navController.popBackStack() },
             onRuneClick = navController::navigateToCombination,
             onRuneWordClick = onRuneWordClick
         )
         combinationScreen(
+            bannerAd = { bannerAd(ResourceR.string.admob_banner_combination_app_key) },
             onRuneInfoClick = navController::navigateToRuneInfo,
             onRuneWordClick = onRuneWordClick
         )
         runeInfoScreen(
+            bannerAd = { bannerAd(ResourceR.string.admob_banner_rune_info_app_key) },
             onBackClick = { navController.popBackStack() },
             // 룬 정보끼리 이동해도 뒤로가기 한 번에 조합 화면으로 돌아가게 한다.
             onRuneClick = { navController.navigateToRuneInfo(it, replaceRuneInfo) }
@@ -140,7 +146,7 @@ private fun NavGraphBuilder.detailWithAds(
     showReviewWriteForm: () -> Unit
 ) {
     detailScreen(
-        canRequestAds = { canRequestAds.collectAsStateWithLifecycle().value },
+        bannerAd = { BannerAd(canRequestAds, ResourceR.string.admob_banner_app_key) },
         showReviewWriteForm = showReviewWriteForm,
         onBackClick = { navController.popBackStack() },
         onRuneClick = {
@@ -168,14 +174,14 @@ private fun HandleNewIntent(navController: NavHostController) {
 private fun ObserveDetailVisit(
     navController: NavHostController,
     onDetailEnter: () -> Unit,
-    onDetailReturn: () -> Unit
+    onDetailLeave: (isReturned: Boolean) -> Unit
 ) {
     val currentOnDetailEnter by rememberUpdatedState(onDetailEnter)
-    val currentOnDetailReturn by rememberUpdatedState(onDetailReturn)
+    val currentOnDetailLeave by rememberUpdatedState(onDetailLeave)
     DisposableEffect(navController) {
         val listener = DetailVisitListener(
             onDetailEnter = { currentOnDetailEnter() },
-            onDetailReturn = { currentOnDetailReturn() }
+            onDetailLeave = { currentOnDetailLeave(it) }
         )
         navController.addOnDestinationChangedListener(listener)
         onDispose { navController.removeOnDestinationChangedListener(listener) }

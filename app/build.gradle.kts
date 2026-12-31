@@ -21,6 +21,8 @@ android {
         buildConfig = true
     }
 
+    testOptions.unitTests.isIncludeAndroidResources = true
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -72,5 +74,6 @@ dependencies {
     testImplementation(project(":test:fixture"))
     // 실제 NavController로 화면 이동을 검사한다. Robolectric은 JUnit4 러너라 vintage 엔진을 함께 쓴다.
     testImplementation(libs.bundles.robolectric.test)
+    testImplementation(libs.compose.ui.test.junit4)
     testRuntimeOnly(libs.junit.vintage.engine)
 }

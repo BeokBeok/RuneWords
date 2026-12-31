@@ -1,6 +1,5 @@
 package com.beok.runewords.detail.presentation
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,21 +34,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.os.bundleOf
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.beok.runewords.common.model.GameMode
 import com.beok.runewords.common.model.Rune
@@ -59,7 +53,6 @@ import com.beok.runewords.common.resource.nameResourceID
 import com.beok.runewords.common.resource.number
 import com.beok.runewords.common.resource.tierColor
 import com.beok.runewords.common.view.ContentLoading
-import com.beok.runewords.detail.BuildConfig
 import com.beok.runewords.detail.R
 import com.beok.runewords.detail.presentation.model.DetailState
 import com.beok.runewords.detail.presentation.model.RuneWordsItem
@@ -68,13 +61,10 @@ import com.beok.runewords.detail.presentation.option.OptionRow
 import com.beok.runewords.detail.presentation.simulation.RuneWordsSimulationSheet
 import com.beok.runewords.tracking.LocalTracker
 import com.beok.runewords.tracking.TrackingConstants
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
 
 @Composable
 internal fun DetailRoute(
-    canRequestAds: Boolean,
+    bannerAd: @Composable () -> Unit,
     showReviewWriteForm: () -> Unit,
     onBackClick: () -> Unit,
     onRuneClick: (String) -> Unit,
@@ -101,7 +91,7 @@ internal fun DetailRoute(
             when {
                 runeWords != null -> DetailContent(
                     info = runeWords,
-                    canRequestAds = canRequestAds,
+                    bannerAd = bannerAd,
                     onRuneClick = onRuneClick
                 )
                 state == DetailState.Loading -> ContentLoading(isLoading = true)
@@ -116,7 +106,7 @@ internal fun DetailRoute(
 @Composable
 private fun DetailContent(
     info: RuneWordsItem,
-    canRequestAds: Boolean,
+    bannerAd: @Composable () -> Unit,
     onRuneClick: (String) -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -129,41 +119,7 @@ private fun DetailContent(
             RuneWordsHeader(info = info, onRuneClick = onRuneClick)
             RuneWordsOptions(sections = rememberFormattedOptionSections(info.optionSections))
         }
-        if (canRequestAds) BannerAd(modifier = Modifier.fillMaxWidth())
-    }
-}
-
-@Composable
-private fun BannerAd(modifier: Modifier = Modifier) {
-    val deviceCurrentWidth = LocalConfiguration.current.screenWidthDp
-    val applicationContext = LocalContext.current.applicationContext
-    val adView = remember {
-        AdView(applicationContext).apply {
-            setAdSize(
-                AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-                    applicationContext,
-                    deviceCurrentWidth
-                )
-            )
-            adUnitId = applicationContext.getString(
-                if (BuildConfig.DEBUG) {
-                    com.beok.runewords.common.resource.R.string.test_admob_banner_app_key
-                } else {
-                    com.beok.runewords.common.resource.R.string.admob_banner_app_key
-                }
-            )
-            @SuppressLint("MissingPermission")
-            loadAd(AdRequest.Builder().build())
-        }
-    }
-    AndroidView(
-        modifier = modifier,
-        factory = { adView },
-        onRelease = AdView::destroy
-    )
-    LifecycleResumeEffect(adView) {
-        adView.resume()
-        onPauseOrDispose { adView.pause() }
+        bannerAd()
     }
 }
 

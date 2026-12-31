@@ -10,6 +10,7 @@ import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkConstructor
@@ -17,6 +18,7 @@ import io.mockk.mockkStatic
 import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
+import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.jupiter.api.AfterEach
@@ -44,7 +46,12 @@ internal class InterstitialAdManagerTest {
     private val consentManager: ConsentManager = mockk {
         every { canRequestAds } returns this@InterstitialAdManagerTest.canRequestAds
     }
-    private val manager = InterstitialAdManager(context, consentManager)
+    private val config = mutableMapOf(DETAIL_VIEWS to 1L, MIN_INTERVAL to 0L, DAILY_MAX to 1L)
+    private val remoteConfig: FirebaseRemoteConfig = mockk {
+        every { getLong(any()) } answers { config.getValue(firstArg()) }
+    }
+    private val frequencyCap = InterstitialFrequencyCap(context, remoteConfig)
+    private val manager = InterstitialAdManager(context, consentManager, frequencyCap)
     private var nowMillis = 10_000L
 
     @BeforeEach
@@ -92,7 +99,7 @@ internal class InterstitialAdManagerTest {
         nowMillis += ONE_HOUR_MILLIS - 1
 
         manager.preload()
-        manager.showIfAllowed(activity)
+        leaveDetail()
 
         assertEquals(expected = 1, actual = loadCallbacks.size)
         verify { ad.show(activity) }
@@ -103,7 +110,7 @@ internal class InterstitialAdManagerTest {
         val ad = load()
         nowMillis += ONE_HOUR_MILLIS
 
-        manager.showIfAllowed(activity)
+        leaveDetail()
 
         verify(exactly = 0) { ad.show(any()) }
     }
@@ -123,7 +130,7 @@ internal class InterstitialAdManagerTest {
         loadAndShow().onAdShowedFullScreenContent()
 
         manager.preload()
-        manager.showIfAllowed(activity)
+        leaveDetail()
 
         assertEquals(expected = 1, actual = loadCallbacks.size)
     }
@@ -133,6 +140,74 @@ internal class InterstitialAdManagerTest {
         loadAndShow().onAdFailedToShowFullScreenContent(mockk<AdError>())
 
         assertEquals(expected = 2, actual = loadCallbacks.size)
+    }
+
+    @Test
+    fun `횟수를 저장하지 않던 버전에서 오늘 보여줬으면_1회로 센다`() {
+        store["last_shown_epoch_day"] = LocalDate.now().toEpochDay()
+
+        manager.preload()
+        assertEquals(expected = 0, actual = loadCallbacks.size)
+
+        config[DAILY_MAX] = 2L
+        manager.preload()
+        assertEquals(expected = 1, actual = loadCallbacks.size)
+    }
+
+    @Test
+    fun `어제 하루 최대 횟수를 채웠어도_오늘은 다시 불러온다`() {
+        store["last_shown_epoch_day"] = LocalDate.now().toEpochDay() - 1
+        store["shown_count"] = 1L
+
+        manager.preload()
+
+        assertEquals(expected = 1, actual = loadCallbacks.size)
+    }
+
+    @Test
+    fun `하루 최대 횟수가 0이면_광고를 요청하지 않는다`() {
+        config[DAILY_MAX] = 0L
+
+        manager.preload()
+
+        assertEquals(expected = 0, actual = loadCallbacks.size)
+    }
+
+    @Test
+    fun `상세를 정한 횟수만큼 볼 때마다_광고를 한 번 불러와 보여준다`() {
+        config[DETAIL_VIEWS] = 3L
+        config[DAILY_MAX] = 3L
+
+        repeat(2) { round ->
+            repeat(2) {
+                manager.preload()
+                leaveDetail()
+            }
+            assertEquals(expected = round, actual = loadCallbacks.size)
+
+            loadAndShow().onAdShowedFullScreenContent()
+            assertEquals(expected = round + 1, actual = loadCallbacks.size)
+        }
+    }
+
+    @Test
+    fun `최소 간격이 지나기 전이면_보여주지 않고 지나면 같은 광고를 보여준다`() {
+        config[DAILY_MAX] = 3L
+        config[MIN_INTERVAL] = 3L
+        loadAndShow().onAdShowedFullScreenContent()
+        val ad = load()
+
+        leaveDetail()
+        verify(exactly = 0) { ad.show(any()) }
+
+        store["last_shown_millis"] = System.currentTimeMillis() - THREE_MINUTES_MILLIS
+        leaveDetail()
+        verify(exactly = 1) { ad.show(activity) }
+    }
+
+    private fun leaveDetail() {
+        frequencyCap.recordDetailView()
+        manager.showIfAllowed(activity)
     }
 
     private fun load(ad: InterstitialAd = mockk(relaxed = true)): InterstitialAd {
@@ -148,7 +223,7 @@ internal class InterstitialAdManagerTest {
         }
         load(ad)
 
-        manager.showIfAllowed(activity)
+        leaveDetail()
 
         verify { ad.show(activity) }
         return fullScreenCallback.captured
@@ -156,5 +231,9 @@ internal class InterstitialAdManagerTest {
 
     private companion object {
         private const val ONE_HOUR_MILLIS = 3_600_000L
+        private const val THREE_MINUTES_MILLIS = 180_000L
+        private const val DETAIL_VIEWS = "key_interstitial_detail_views"
+        private const val MIN_INTERVAL = "key_interstitial_min_interval_minutes"
+        private const val DAILY_MAX = "key_interstitial_daily_max"
     }
 }

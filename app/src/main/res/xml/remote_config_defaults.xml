@@ -8,4 +8,19 @@
         <key>key_ranking</key>
         <value>{}</value>
     </entry>
+    <!-- 전면 광고: 상세 화면을 이 횟수만큼 볼 때마다 1회. -->
+    <entry>
+        <key>key_interstitial_detail_views</key>
+        <value>1</value>
+    </entry>
+    <!-- 전면 광고 사이의 최소 간격(분). -->
+    <entry>
+        <key>key_interstitial_min_interval_minutes</key>
+        <value>0</value>
+    </entry>
+    <!-- 하루 최대 전면 광고 횟수. 0이면 전면 광고를 끈다. -->
+    <entry>
+        <key>key_interstitial_daily_max</key>
+        <value>1</value>
+    </entry>
 </defaultMap>

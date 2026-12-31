@@ -1,5 +1,6 @@
 package com.beok.runewords.ranking.presentation.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -12,12 +13,14 @@ fun NavController.navigateToRanking() {
 }
 
 fun NavGraphBuilder.rankingScreen(
+    bannerAd: @Composable () -> Unit,
     onBackClick: () -> Unit,
     onRuneClick: (String) -> Unit,
     onRuneWordClick: (String) -> Unit
 ) {
     composable<Ranking> {
         RankingRoute(
+            bannerAd = bannerAd,
             onBackClick = onBackClick,
             onRuneClick = onRuneClick,
             onRuneWordClick = onRuneWordClick

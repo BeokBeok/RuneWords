@@ -6,10 +6,6 @@ plugins {
 
 android {
     namespace = "com.beok.runewords.detail"
-
-    buildFeatures {
-        buildConfig = true
-    }
 }
 
 dependencies {
@@ -17,8 +13,6 @@ dependencies {
     api(libs.compose.runtime)
     implementation(libs.core.ktx)
     implementation(libs.lifecycle.runtime.compose)
-
-    implementation(libs.play.services.ads)
 
     implementation(libs.firebase.firestore)
 

@@ -26,6 +26,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.beok.runewords.ad.ConsentManager
 import com.beok.runewords.ad.InterstitialAdManager
+import com.beok.runewords.ad.InterstitialFrequencyCap
 import com.beok.runewords.inapp.presentation.InAppUpdateContract
 import com.beok.runewords.inapp.presentation.InAppUpdateViewModel
 import com.beok.runewords.inapp.presentation.UpdateRequiredScreen
@@ -61,6 +62,9 @@ internal class RuneWordsActivity : ComponentActivity() {
 
     @Inject
     lateinit var interstitialAdManager: InterstitialAdManager
+
+    @Inject
+    lateinit var interstitialFrequencyCap: InterstitialFrequencyCap
 
     @Inject
     lateinit var seasonNotificationRepository: SeasonNotificationRepository
@@ -130,7 +134,7 @@ internal class RuneWordsActivity : ComponentActivity() {
                             },
                             showReviewWriteForm = ::showReviewWriteForm,
                             onDetailEnter = interstitialAdManager::preload,
-                            onDetailReturn = ::showInterstitial
+                            onDetailLeave = ::onDetailLeave
                         )
                     }
                 }
@@ -138,8 +142,9 @@ internal class RuneWordsActivity : ComponentActivity() {
         }
     }
 
-    private fun showInterstitial() {
-        interstitialAdManager.showIfAllowed(activity = this)
+    private fun onDetailLeave(isReturned: Boolean) {
+        interstitialFrequencyCap.recordDetailView()
+        if (isReturned) interstitialAdManager.showIfAllowed(activity = this)
     }
 
     private fun refreshAppUpdateType() {
