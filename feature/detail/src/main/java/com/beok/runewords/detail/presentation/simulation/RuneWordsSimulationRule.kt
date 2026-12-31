@@ -14,6 +14,15 @@ internal fun isComplete(socketed: List<Int>, runes: List<Rune>): Boolean =
 internal fun isRuneWord(socketed: List<Int>, runes: List<Rune>): Boolean =
     isComplete(socketed, runes) && socketed.map(runes::get) == runes
 
+/** 게임처럼 홈을 배치한다. 화면에 보이는 줄마다, 왼쪽부터 룬이 들어가는 순서(0부터)를 담는다. */
+internal fun socketRows(socketCount: Int, isTwoHanded: Boolean): List<List<Int>> = when {
+    // 양손 무기의 4소켓은 2x2가 아니라 세로 한 줄이다.
+    socketCount == 4 && !isTwoHanded -> listOf(listOf(0, 3), listOf(2, 1))
+    socketCount == 5 -> listOf(listOf(1, 4), listOf(0), listOf(3, 2))
+    socketCount == 6 -> listOf(listOf(0, 3), listOf(1, 4), listOf(2, 5))
+    else -> List(socketCount) { listOf(it) }
+}
+
 /** 아이템 종류마다 옵션이 다르면 고른 구역 하나만 쓴다. 고른 종류는 칩에 보이므로 제목은 뺀다. */
 internal fun craftSections(
     sections: List<RuneWordOptionSection>,

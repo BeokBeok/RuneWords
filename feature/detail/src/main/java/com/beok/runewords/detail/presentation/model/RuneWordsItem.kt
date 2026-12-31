@@ -13,6 +13,8 @@ internal data class RuneWordsItem(
     @StringRes val nameResourceID: Int = 0,
     val runeCombination: List<Rune> = emptyList(),
     val typeResourceIDs: List<Int> = emptyList(),
+    /** 양손 무기에 만드는 룬워드인지 여부. 한손 무기에도 만들 수 있으면 서약만 true다. */
+    val isTwoHanded: Boolean = false,
     val optionSections: List<RuneWordOptionSection> = emptyList(),
     val levelLimit: Int = 1,
     val mode: GameMode = GameMode.ALL

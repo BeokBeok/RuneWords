@@ -3,11 +3,11 @@ jUnit5 = "5.11.0"
 hilt = "2.61"
 coroutines = "1.11.0"
 kotlin = "2.4.21"
-gradle = "9.1.1"
+gradle = "9.5.3"
 jacoco = "0.8.16"
 room = "2.8.5"
 ksp = "2.3.16"
-androidJUnit5 = "2.0.1"
+androidJUnit5 = "2.0.2"
 benchmark = "1.5.0"
 
 [libraries]
@@ -110,7 +110,7 @@ kotlinx-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", vers
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 compose-guard = { id = "com.joetr.compose.guard", version = "2.6.0" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.19.2" }
+dependency-analysis = { id = "com.autonomousapps.dependency-analysis", version = "3.21.0" }
 baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
 
 # Plugins defined by this project

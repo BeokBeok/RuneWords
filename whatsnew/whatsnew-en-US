@@ -1,4 +1,3 @@
-[ver 3.17.0]
-- The rune word list now shows the required runes, sockets, item types, and level, sorted from the lowest level.
-- Rune words now show whether they can be made in Ladder or Standard.
-- Added ladder season start notifications. Turn them on from the bell icon on the home screen.
+[ver 3.20.0]
+- Numbers in every option are now bold on the rune word detail screen and in the crafting simulation.
+- Aura and skill options now highlight only the numbers that vary from item to item in red.
