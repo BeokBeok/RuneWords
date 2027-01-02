@@ -8,6 +8,5 @@ android {
 }
 
 dependencies {
-    api(libs.compose.runtime)
     implementation(libs.compose.material.icons.core)
 }

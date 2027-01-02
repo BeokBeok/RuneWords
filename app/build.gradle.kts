@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.runewords.android.application)
     alias(libs.plugins.runewords.android.application.compose)
     alias(libs.plugins.runewords.android.application.firebase)
+    alias(libs.plugins.runewords.android.screen)
+    alias(libs.plugins.runewords.android.viewmodel)
     alias(libs.plugins.runewords.android.hilt)
     alias(libs.plugins.runewords.android.junit)
     id("org.jlleitschuh.gradle.ktlint")
@@ -43,8 +45,6 @@ android {
 }
 
 dependencies {
-    implementation(project(":common:resource"))
-    implementation(project(":tracking"))
     implementation(project(":feature:home"))
     implementation(project(":feature:combination"))
     implementation(project(":feature:detail"))
@@ -52,10 +52,7 @@ dependencies {
     implementation(project(":feature:ranking"))
     implementation(project(":feature:notification"))
 
-    implementation(libs.bundles.compose)
     implementation(libs.activity.compose)
-    implementation(libs.navigation.compose)
-    implementation(libs.lifecycle.runtime.compose)
 
     implementation(libs.core.ktx)
     implementation(libs.core.splashscreen)
@@ -70,10 +67,4 @@ dependencies {
     runtimeOnly(libs.profileinstaller)
 
     baselineProfile(project(":benchmark"))
-
-    testImplementation(project(":test:fixture"))
-    // 실제 NavController로 화면 이동을 검사한다. Robolectric은 JUnit4 러너라 vintage 엔진을 함께 쓴다.
-    testImplementation(libs.bundles.robolectric.test)
-    testImplementation(libs.compose.ui.test.junit4)
-    testRuntimeOnly(libs.junit.vintage.engine)
 }

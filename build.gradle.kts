@@ -51,6 +51,17 @@ dependencyAnalysis {
                 severity("warn")
             }
         }
+        // feature 모듈은 :app만 참조하는 말단 모듈이라 api를 쓰지 않는다.
+        subprojects.filter { it.path.startsWith(":feature:") }.forEach { feature ->
+            project(feature.path) {
+                onIncorrectConfiguration {
+                    exclude(
+                        "androidx.compose.runtime:runtime",
+                        "androidx.compose.material3:material3"
+                    )
+                }
+            }
+        }
         project(":feature:info") {
             onUnusedDependencies {
                 exclude(":tracking")

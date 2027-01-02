@@ -77,6 +77,18 @@ gradlePlugin {
             id = "runewords.android.feature"
             implementationClass = "plugin.AndroidFeatureConventionPlugin"
         }
+        register("androidFeatureRuneWord") {
+            id = "runewords.android.feature.runeword"
+            implementationClass = "plugin.AndroidFeatureRuneWordConventionPlugin"
+        }
+        register("androidScreen") {
+            id = "runewords.android.screen"
+            implementationClass = "plugin.AndroidScreenConventionPlugin"
+        }
+        register("androidViewModel") {
+            id = "runewords.android.viewmodel"
+            implementationClass = "plugin.AndroidViewModelConventionPlugin"
+        }
         register("jvmLibrary") {
             id = "runewords.jvm.library"
             implementationClass = "plugin.JvmLibraryConventionPlugin"

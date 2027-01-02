@@ -128,6 +128,9 @@ runewords-android-library-jacoco = { id = "runewords.android.library.jacoco", ve
 runewords-android-library-room = { id = "runewords.android.library.room", version = "unspecified" }
 runewords-android-kotlinx-serialization = { id = "runewords.android.kotlinx.serialization", version = "unspecified" }
 runewords-android-feature = { id = "runewords.android.feature", version = "unspecified" }
+runewords-android-feature-runeword = { id = "runewords.android.feature.runeword", version = "unspecified" }
+runewords-android-screen = { id = "runewords.android.screen", version = "unspecified" }
+runewords-android-viewmodel = { id = "runewords.android.viewmodel", version = "unspecified" }
 runewords-jvm-library = { id = "runewords.jvm.library", version = "unspecified" }
 
 [bundles]
