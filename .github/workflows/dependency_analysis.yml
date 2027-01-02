@@ -11,6 +11,9 @@ concurrency:
   group: dependency-analysis-${{ github.head_ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build-health:
     runs-on: macos-latest
