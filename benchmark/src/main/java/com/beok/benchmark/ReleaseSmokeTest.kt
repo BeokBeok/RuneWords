@@ -22,7 +22,8 @@ import org.junit.runner.RunWith
 /**
  * 릴리즈 앱에서 화면마다 진입이 되는지 확인한다. 기기 언어는 영어여야 한다.
  *
- * 테스트 이름은 경로 클래스 이름의 첫 글자를 소문자로 바꾼 것이다. `release_smoke_report.py`가 이 이름으로 화면을 찾는다.
+ * 테스트 이름은 화면 함수 이름에서 Screen을 빼고 첫 글자를 소문자로 바꾼 것이다(RuneInfoScreen → runeInfo).
+ * `release_smoke_report.py`가 이 이름으로 테스트를 찾는다.
  * 홈에서 룬을 누르면 랭킹 집계용 이벤트(rune_click)가 나가므로 조합과 상세 화면은 App Links로 연다.
  *
  * .github/scripts/release_smoke_test.sh로 실행한다.
