@@ -55,6 +55,14 @@ class ReleaseSmokeReportTest(unittest.TestCase):
         self.assertTrue(passed)
         self.assertIn("공통 코드", report)
 
+    def test_report_fails_when_test_has_no_screen(self):
+        report, passed = format_report(
+            {"Home": SCREENS["Home"]}, {"home": (True, ""), "ranking": (True, "")}, "1.0.0", [], []
+        )
+        self.assertFalse(passed)
+        self.assertIn("| ranking() | 화면 없음 | ❌ 실패 |", report)
+        self.assertIn("RankingScreen", report)
+
     def test_fails_when_no_screen_is_found(self):
         with patch("release_smoke_report.Path.glob", return_value=[]), self.assertRaises(SystemExit) as raised:
             find_screens()

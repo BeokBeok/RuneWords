@@ -94,6 +94,10 @@ PR CI(`.github/scripts/check_readme_modules.sh`)가 `settings.gradle.kts`와 REA
 
 PR CI(`.github/scripts/release_smoke_report.py --check`)가 테스트 누락을 검사합니다.
 
-### 3. 화면을 바꿀 때
+### 3. 화면을 지울 때
+
+같은 변경에서 `ReleaseSmokeTest.kt`의 테스트도 지웁니다. 화면 없이 남은 테스트가 있으면 PR CI와 배포가 실패합니다.
+
+### 4. 화면을 바꿀 때
 
 테스트가 쓰는 글자나 버튼 설명(`contentDescription`)을 바꾸면 `ReleaseSmokeTest.kt`도 수정합니다. 이 불일치는 PR CI가 찾지 못하고 배포할 때 실패합니다.

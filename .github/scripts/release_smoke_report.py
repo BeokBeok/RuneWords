@@ -6,7 +6,7 @@
 
 사용법:
 - release_smoke_report.py <instrumentation.txt>: 결과 표를 출력한다.
-- release_smoke_report.py --check: 모든 화면에 테스트가 있는지만 검사한다.
+- release_smoke_report.py --check: 화면과 테스트가 서로 빠짐없이 짝이 맞는지만 검사한다.
 """
 import re
 import subprocess
@@ -16,6 +16,7 @@ from pathlib import Path
 TEST_FILE = Path("benchmark/src/main/java/com/beok/benchmark/ReleaseSmokeTest.kt")
 # @Composable과 fun 사이에는 다른 애너테이션과 제한자(internal 등)가 올 수 있다.
 SCREEN = re.compile(r"@Composable\b\s*(?:@\w+(?:\([^)]*\))?\s*)*(?:\w+\s+)*?fun\s+(\w+)Screen\(")
+TEST = re.compile(r"@Test\s+fun (\w+)\(\)")
 # 최소 버전보다 낮은 앱에서만 열린다. 배포할 최신 버전에서는 열 수 없어 테스트하지 않는다.
 NOT_TESTABLE = {"UpdateRequired"}
 # 어느 화면에나 영향을 줄 수 있는 파일이다.
@@ -43,6 +44,19 @@ def find_screens():
 
 def test_name(screen):
     return screen[0].lower() + screen[1:]
+
+
+def find_orphan_tests(screens, tests):
+    """화면을 지웠거나 화면 이름에서 Screen이 빠져 짝이 없는 테스트 이름"""
+    return sorted(set(tests) - {test_name(screen) for screen in screens})
+
+
+def orphan_message(name):
+    screen = name[0].upper() + name[1:] + "Screen"
+    return (
+        f"{name}() 테스트에 맞는 {screen}이 없습니다. 화면을 지웠으면 {TEST_FILE}에서 {name}()도 지우세요. "
+        f"화면이 남아 있으면 함수 이름을 {screen}으로 지으세요."
+    )
 
 
 def parse_results(text):
@@ -84,19 +98,27 @@ def format_report(screens, results, base, changed_files, added_files):
         lines.append(f"| {screen} | {change} | {'✅ 통과' if passed else '❌ 실패'} |")
         if not passed:
             failures += ["", f"### {screen}", "```", *reason.splitlines()[:30], "```"]
+    for name in find_orphan_tests(screens, results):
+        lines.append(f"| {name}() | 화면 없음 | ❌ 실패 |")
+        failures += ["", orphan_message(name)]
     if any(SHARED.search(path) for path in changed_files):
         lines += ["", "공통 코드나 빌드 설정도 바뀌었습니다. 모든 화면이 영향을 받을 수 있습니다."]
     return "\n".join(lines + failures), not failures
 
 
 def check():
-    source = TEST_FILE.read_text()
-    missing = [s for s in find_screens() if not re.search(rf"\bfun {test_name(s)}\(\)", source)]
-    for screen in missing:
-        print(f"::error::{screen}Screen의 진입 테스트가 없습니다. {TEST_FILE}에 {test_name(screen)}()을 추가하세요.")
-    if not missing:
-        print("모든 화면에 진입 테스트가 있습니다.")
-    return 1 if missing else 0
+    screens = find_screens()
+    tests = TEST.findall(TEST_FILE.read_text())
+    problems = [
+        f"{s}Screen의 진입 테스트가 없습니다. {TEST_FILE}에 {test_name(s)}()을 추가하세요."
+        for s in screens
+        if test_name(s) not in tests
+    ] + [orphan_message(name) for name in find_orphan_tests(screens, tests)]
+    for problem in problems:
+        print(f"::error::{problem}")
+    if not problems:
+        print("모든 화면과 진입 테스트의 짝이 맞습니다.")
+    return 1 if problems else 0
 
 
 def main():
