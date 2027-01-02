@@ -30,6 +30,9 @@ def find_screens():
     for path in sorted(Path("feature").glob("*/src/main/**/*.kt")):
         for name in ROUTE.findall(path.read_text()):
             screens[name] = "/".join(path.parts[:2])
+    # 화면 등록 방식이 바뀌면 0개를 찾는다. 이때 "누락 없음"으로 통과하지 않게 한다.
+    if not screens:
+        sys.exit("::error::composable<경로> 선언을 찾지 못했습니다. 화면 등록 방식이 바뀌었으면 ROUTE를 수정하세요.")
     return screens
 
 

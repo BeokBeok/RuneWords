@@ -1,8 +1,9 @@
 """실행: python3 -m unittest discover -s .github/scripts"""
 
 import unittest
+from unittest.mock import patch
 
-from release_smoke_report import format_report, parse_results
+from release_smoke_report import find_screens, format_report, parse_results
 
 OUTPUT = """INSTRUMENTATION_STATUS: class=com.beok.benchmark.ReleaseSmokeTest
 INSTRUMENTATION_STATUS: test=home
@@ -45,6 +46,11 @@ class ReleaseSmokeReportTest(unittest.TestCase):
         )
         self.assertTrue(passed)
         self.assertIn("공통 코드", report)
+
+    def test_fails_when_no_screen_is_found(self):
+        with patch("release_smoke_report.Path.glob", return_value=[]), self.assertRaises(SystemExit) as raised:
+            find_screens()
+        self.assertIn("::error::", raised.exception.code)
 
 
 if __name__ == "__main__":
