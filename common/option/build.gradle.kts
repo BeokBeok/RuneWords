@@ -11,6 +11,5 @@ android {
 }
 
 dependencies {
-    api(platform(libs.compose.bom))
     implementation(libs.compose.ui.graphics)
 }

@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.runewords.android.feature)
+    alias(libs.plugins.runewords.android.viewmodel)
     alias(libs.plugins.runewords.android.kotlinx.serialization)
 }
 
@@ -8,12 +9,7 @@ android {
 }
 
 dependencies {
-    api(libs.compose.runtime)
-
     implementation(libs.firebase.config)
 
-    implementation(libs.lifecycle.runtime.compose)
     implementation(libs.kotlinx.collections.immutable)
-
-    testImplementation(project(":test:fixture"))
 }
