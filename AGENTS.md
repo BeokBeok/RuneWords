@@ -68,3 +68,22 @@ PR CI(`.github/scripts/check_readme_modules.sh`)가 `settings.gradle.kts`와 REA
 
 - 예: Room 제거, Ktor 추가, 테스트 프레임워크 교체
 - 버전만 올리는 변경은 README를 수정하지 않습니다. README에는 버전을 적지 않습니다.
+
+---
+
+## 화면 진입 테스트 컨벤션
+
+배포할 때 릴리즈 AAB로 모든 화면의 진입을 테스트합니다. 테스트가 없거나 실패한 화면이 있으면 업로드가 중단됩니다.
+
+### 1. 화면을 추가할 때
+
+1. `composable<경로>`를 등록한 같은 변경에서 `benchmark/src/main/java/com/beok/benchmark/ReleaseSmokeTest.kt`에 테스트를 추가합니다.
+2. 테스트 이름은 경로 클래스 이름의 첫 글자를 소문자로 바꾼 것입니다. 예: `RuneInfo` → `runeInfo()`
+3. `expected`에는 데이터를 불러온 뒤 첫 화면에 보이는 영어 글자를 넣습니다. 스크롤해야 보이는 글자는 찾지 못합니다.
+4. 홈에서 룬을 눌러 이동하지 않습니다. 랭킹 집계용 이벤트(`rune_click`)가 나갑니다. 조합과 상세 화면은 `path`로 엽니다.
+
+PR CI(`.github/scripts/release_smoke_report.py --check`)가 테스트 누락을 검사합니다.
+
+### 2. 화면을 바꿀 때
+
+테스트가 쓰는 글자나 버튼 설명(`contentDescription`)을 바꾸면 `ReleaseSmokeTest.kt`도 수정합니다. 이 불일치는 PR CI가 찾지 못하고 배포할 때 실패합니다.
