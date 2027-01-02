@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 
-from release_smoke_report import find_screens, format_report, parse_results
+from release_smoke_report import find_problems, find_screens, format_report, parse_results
 
 OUTPUT = """INSTRUMENTATION_STATUS: class=com.beok.benchmark.ReleaseSmokeTest
 INSTRUMENTATION_STATUS: test=home
@@ -51,6 +51,17 @@ class ReleaseSmokeReportTest(unittest.TestCase):
         with patch("release_smoke_report.Path.glob", return_value=[]), self.assertRaises(SystemExit) as raised:
             find_screens()
         self.assertIn("::error::", raised.exception.code)
+
+    def test_finds_missing_test_and_screen_function(self):
+        problems = find_problems(
+            {"Home": "feature/home", "Ranking": "feature/ranking"},
+            "fun home() = assertOpens()",
+            # 소문자로 시작하는 등록 함수는 화면 함수로 치지 않는다.
+            {"feature/home": "fun HomeScreen(", "feature/ranking": "fun NavGraphBuilder.rankingScreen(\nfun RankingRoute("},
+        )
+        self.assertEqual(len(problems), 2)
+        self.assertIn("ranking()", problems[0])
+        self.assertIn("RankingScreen", problems[1])
 
 
 if __name__ == "__main__":

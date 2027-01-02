@@ -38,7 +38,7 @@ import com.beok.runewords.ranking.presentation.model.RankingState
 private val MaxContentWidth = 480.dp
 
 @Composable
-internal fun RankingRoute(
+internal fun RankingScreen(
     bannerAd: @Composable () -> Unit,
     onBackClick: () -> Unit,
     onRuneClick: (String) -> Unit,

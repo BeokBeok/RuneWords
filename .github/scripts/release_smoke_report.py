@@ -6,7 +6,7 @@
 
 사용법:
 - release_smoke_report.py <instrumentation.txt>: 결과 표를 출력한다.
-- release_smoke_report.py --check: 모든 화면에 테스트가 있는지만 검사한다.
+- release_smoke_report.py --check: 모든 화면에 테스트와 `경로Screen` 함수가 있는지만 검사한다.
 """
 import re
 import subprocess
@@ -83,19 +83,34 @@ def format_report(screens, results, base, changed_files, previous_screens):
     return "\n".join(lines + failures), not failures
 
 
-def check_tests_exist():
-    source = TEST_FILE.read_text()
-    missing = [s for s in find_screens() if not re.search(rf"\bfun {test_name(s)}\(\)", source)]
-    for screen in missing:
-        print(f"::error::{screen} 화면의 진입 테스트가 없습니다. {TEST_FILE}에 {test_name(screen)}()을 추가하세요.")
-    if not missing:
-        print("모든 화면에 진입 테스트가 있습니다.")
-    return 1 if missing else 0
+def find_problems(screens, test_source, sources):
+    """테스트나 `경로Screen` 함수가 없는 화면의 오류 문구. sources는 {모듈 경로: 소스 전체}다."""
+    problems = []
+    for screen, module in screens.items():
+        if not re.search(rf"\bfun {test_name(screen)}\(\)", test_source):
+            problems.append(f"{screen} 화면의 진입 테스트가 없습니다. {TEST_FILE}에 {test_name(screen)}()을 추가하세요.")
+        if not re.search(rf"\bfun {screen}Screen\(", sources[module]):
+            problems.append(f"{screen} 화면의 @Composable 함수가 없습니다. {module}에서 이름을 {screen}Screen으로 지으세요.")
+    return problems
+
+
+def check():
+    screens = find_screens()
+    sources = {
+        module: "\n".join(path.read_text() for path in Path(module).glob("src/main/**/*.kt"))
+        for module in screens.values()
+    }
+    problems = find_problems(screens, TEST_FILE.read_text(), sources)
+    for problem in problems:
+        print(f"::error::{problem}")
+    if not problems:
+        print("모든 화면에 진입 테스트와 Screen 함수가 있습니다.")
+    return 1 if problems else 0
 
 
 def main():
     if sys.argv[1] == "--check":
-        return check_tests_exist()
+        return check()
     base = git("describe", "--tags", "--abbrev=0", "--match", "[0-9]*.[0-9]*.[0-9]*", "HEAD^").strip()
     changed = [p for p in git("diff", "--name-only", base, "HEAD").splitlines() if not NOT_SHIPPED.search(p)]
     # 직전 버전에 화면이 하나도 없으면 git grep이 1로 끝나지만, 첫 화면(Home)은 늘 있다.

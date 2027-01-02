@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.beok.runewords.ranking.presentation.RankingRoute
+import com.beok.runewords.ranking.presentation.RankingScreen
 
 fun NavController.navigateToRanking() {
     navigate(route = Ranking) {
@@ -19,7 +19,7 @@ fun NavGraphBuilder.rankingScreen(
     onRuneWordClick: (String) -> Unit
 ) {
     composable<Ranking> {
-        RankingRoute(
+        RankingScreen(
             bannerAd = bannerAd,
             onBackClick = onBackClick,
             onRuneClick = onRuneClick,

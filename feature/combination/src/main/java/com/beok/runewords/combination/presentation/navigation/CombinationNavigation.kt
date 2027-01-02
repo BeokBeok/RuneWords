@@ -6,7 +6,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
-import com.beok.runewords.combination.presentation.CombinationRoute
+import com.beok.runewords.combination.presentation.CombinationScreen
 import com.beok.runewords.common.navigation.DeepLinkBaseUrl
 
 fun NavController.navigateToCombination(
@@ -27,7 +27,7 @@ fun NavGraphBuilder.combinationScreen(
     composable<Combination>(
         deepLinks = listOf(navDeepLink<Combination>(basePath = "$DeepLinkBaseUrl/rune"))
     ) {
-        CombinationRoute(
+        CombinationScreen(
             bannerAd = bannerAd,
             onRuneInfoClick = onRuneInfoClick,
             onRuneWordClick = onRuneWordClick

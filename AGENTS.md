@@ -82,7 +82,10 @@ PR CI(`.github/scripts/check_readme_modules.sh`)가 `settings.gradle.kts`와 REA
 3. `expected`에는 데이터를 불러온 뒤 첫 화면에 보이는 영어 글자를 넣습니다. 스크롤해야 보이는 글자는 찾지 못합니다.
 4. 홈에서 룬을 눌러 이동하지 않습니다. 랭킹 집계용 이벤트(`rune_click`)가 나갑니다. 조합과 상세 화면은 `path`로 엽니다.
 
-PR CI(`.github/scripts/release_smoke_report.py --check`)가 테스트 누락을 검사합니다.
+5. 화면 단위 `@Composable` 함수의 이름은 경로 클래스 이름에 `Screen`을 붙인 것입니다. 예: `Ranking` → `RankingScreen`
+   - ViewModel을 연결하는 함수를 따로 나누면 그 함수는 `NotificationRoute`처럼 `Route`로 끝내고, 안에서 `NotificationScreen`을 부릅니다.
+
+PR CI(`.github/scripts/release_smoke_report.py --check`)가 테스트와 `Screen` 함수의 누락을 검사합니다.
 
 ### 2. 화면을 바꿀 때
 

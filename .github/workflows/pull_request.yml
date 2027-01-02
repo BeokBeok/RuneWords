@@ -55,7 +55,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Check every screen has a smoke test
+      - name: Check every screen has a smoke test and a Screen function
         run: python3 .github/scripts/release_smoke_report.py --check
 
   # build는 main ruleset의 required check이므로 workflow가 아닌 job 단계에서 건너뛴다.

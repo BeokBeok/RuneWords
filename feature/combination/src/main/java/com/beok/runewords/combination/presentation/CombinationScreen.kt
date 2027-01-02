@@ -70,7 +70,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
-internal fun CombinationRoute(
+internal fun CombinationScreen(
     bannerAd: @Composable () -> Unit,
     onRuneInfoClick: (String) -> Unit,
     onRuneWordClick: (String) -> Unit,
