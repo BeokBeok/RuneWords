@@ -70,7 +70,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
-internal fun CombinationRoute(
+internal fun CombinationScreen(
     bannerAd: @Composable () -> Unit,
     onRuneInfoClick: (String) -> Unit,
     onRuneWordClick: (String) -> Unit,
@@ -265,7 +265,7 @@ private fun CombinationTopBar(
             ) {
                 Icon(
                     imageVector = Icons.Default.Info,
-                    contentDescription = null,
+                    contentDescription = stringResource(id = R.string.rune_info_open),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }

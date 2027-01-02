@@ -4,6 +4,7 @@
     <string name="ladder_only">Ladder only</string>
     <string name="rune_word_level">Lv. %d</string>
     <string name="rune_word_sockets">%d sockets</string>
+    <string name="rune_info_open">Rune info</string>
     <string name="option_filter_open">Option filter</string>
     <string name="option_filter_title">Find by option</string>
     <string name="option_filter_reset">Reset</string>

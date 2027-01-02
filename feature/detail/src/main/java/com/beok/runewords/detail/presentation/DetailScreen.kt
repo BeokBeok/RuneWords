@@ -63,7 +63,7 @@ import com.beok.runewords.tracking.LocalTracker
 import com.beok.runewords.tracking.TrackingConstants
 
 @Composable
-internal fun DetailRoute(
+internal fun DetailScreen(
     bannerAd: @Composable () -> Unit,
     showReviewWriteForm: () -> Unit,
     onBackClick: () -> Unit,
