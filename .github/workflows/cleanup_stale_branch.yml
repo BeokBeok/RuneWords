@@ -5,6 +5,12 @@ on:
     - cron: '0 0 * * *'
   workflow_dispatch:
 
+# remove-stale-branches README의 "Required scopes"가 요구하는 권한이다.
+permissions:
+  contents: write
+  actions: read
+  pull-requests: read
+
 jobs:
   remove-stale-branches:
     runs-on: ubuntu-latest
