@@ -265,7 +265,7 @@ private fun CombinationTopBar(
             ) {
                 Icon(
                     imageVector = Icons.Default.Info,
-                    contentDescription = null,
+                    contentDescription = stringResource(id = R.string.rune_info_open),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }

@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version_code: ${{ steps.version.outputs.version_code }}
 
     steps:
       - name: Checkout
@@ -36,6 +38,7 @@ jobs:
           service-account-json: ${{ secrets.SERVICE_ACCOUNT_JSON }}
 
       - name: Set version code
+        id: version
         env:
           PACKAGE_NAME: com.beok.runewords
         run: |
@@ -55,10 +58,10 @@ jobs:
             echo "Play Console에서 version code를 찾지 못했습니다." >&2
             exit 1
           fi
-          echo "VERSION_CODE=$((max_code + 1))" >> $GITHUB_ENV
+          echo "version_code=$((max_code + 1))" >> $GITHUB_OUTPUT
 
       - name: Build Release AAB
-        run: ./gradlew bundleRelease -PversionName=${{ github.ref_name }} -PversionCode=${{ env.VERSION_CODE }}
+        run: ./gradlew bundleRelease -PversionName=${{ github.ref_name }} -PversionCode=${{ steps.version.outputs.version_code }}
 
       - name: Sign AAB
         env:
@@ -81,6 +84,28 @@ jobs:
           name: app
           path: app/build/outputs/bundle/release/app-release.aab
 
+  test:
+    needs: build
+    uses: ./.github/workflows/release_smoke_test.yml
+    permissions:
+      contents: read
+      actions: read
+
+  # 모든 화면에 진입되어야 올린다.
+  deploy:
+    needs: [build, test]
+    runs-on: ubuntu-latest
+
+    steps:
+      # whatsnew 디렉터리를 쓰려면 checkout이 필요하다.
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download AAB
+        uses: actions/download-artifact@v8
+        with:
+          name: app
+
       - name: Create service_account.json
         run: echo '${{ secrets.SERVICE_ACCOUNT_JSON }}' > service_account.json
 
@@ -89,10 +114,10 @@ jobs:
         with:
           serviceAccountJson: service_account.json
           packageName: com.beok.runewords
-          releaseFiles: app/build/outputs/bundle/release/app-release.aab
+          releaseFiles: app-release.aab
           tracks: internal
           status: completed
           whatsNewDirectory: whatsnew/
 
       - name: Write version code to summary
-        run: echo "Internal track version code ${{ env.VERSION_CODE }}" >> $GITHUB_STEP_SUMMARY
+        run: echo "Internal track version code ${{ needs.build.outputs.version_code }}" >> $GITHUB_STEP_SUMMARY

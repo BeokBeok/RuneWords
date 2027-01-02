@@ -48,7 +48,7 @@ graph TD
 | `:common:option` | 룬워드 옵션 정의, 옵션 문구, 옵션 필터 칩 이름 |
 | `:tracking` | Firebase Analytics 이벤트 추적 |
 | `:test:fixture` | 단위 테스트 공통 도구 (MainCoroutineTestExtension) |
-| `:benchmark` | Baseline Profile 생성, 시작 성능 측정 |
+| `:benchmark` | Baseline Profile 생성, 시작 성능 측정, 릴리즈 화면 진입 테스트 |
 | `:coding-convention` | Konsist로 네이밍과 ViewModel 규칙 검사 |
 | `build-logic` | Gradle 컨벤션 플러그인 |
 
